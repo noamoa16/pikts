@@ -200,7 +200,7 @@ export abstract class Minion extends Entity {
     public updateBurning(deltaSeconds: number): void {
         this.burningElapsedSeconds += deltaSeconds;
         if (this.burningElapsedSeconds >= Minion.BURNING_DURATION_SECONDS) {
-            this.dieFromEating();
+            this.die();
             return;
         }
 
@@ -401,8 +401,7 @@ export abstract class Minion extends Entity {
         this.groundingPosition = position.clone();
     }
 
-    /** 捕食者が捕食中に倒されたとき */
-    public dieFromEating(): void {
+    public die(): void {
         const deathPosition = this.position.clone();
         this.remove();
         new SoulEffect(this.game, deathPosition, {

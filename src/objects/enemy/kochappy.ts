@@ -277,7 +277,7 @@ export class Kochappy extends Enemy {
     private finishPredation(): void {
         const minion = this.eatenMinion;
         this.eatenMinion = null;
-        minion?.dieFromEating();
+        minion?.die();
         this.rotation.x = this.feedingStartRotationX;
         this.rotation.y = this.feedingStartRotationY;
         this.rotation.z = this.feedingStartFacingAngle;
