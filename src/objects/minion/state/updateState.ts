@@ -1,17 +1,17 @@
 import { Vector3 } from "#vendor/babylon";
-import { toVector2 } from "../../core/math";
-import { Minion } from "./minion";
-import { MinionState } from "./state";
+import { toVector2 } from "../../../core/math";
+import { Minion } from "../minion";
+import { MinionState } from "./index";
 import {
     calcCarriableApproachMoveVector,
     calcEnemyAvoidanceMoveVector,
     calcEnemyApproachMoveVector,
     calcMinionHoldFormationMoveVector,
     calcMinionFollowMoveVector,
-} from "./movement";
-import type { Carriable } from "../carriable/carriable";
-import type { Enemy } from "../enemy/enemy";
-import type { Entity } from "../entity";
+} from "../movement/movement";
+import type { Carriable } from "../../carriable/carriable";
+import type { Enemy } from "../../enemy/enemy";
+import type { Entity } from "../../entity";
 
 /**
  * Minionの更新時アクションをまとめたクラス

@@ -1,7 +1,7 @@
 import { Vector2, Vector3 } from "#vendor/babylon";
-import { hashInt32, rotate2D, toVector2, toVector3 } from "../../core/math";
-import { Entity } from "../entity";
-import { MinionColor } from "./color";
+import { hashInt32, rotate2D, toVector2, toVector3 } from "../../../core/math";
+import { Entity } from "../../entity";
+import { MinionColor } from "../color";
 
 /**
  * Minion が Player に対して追従する際の移動ベクトルを計算

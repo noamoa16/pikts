@@ -1,7 +1,6 @@
 - minions ディレクトリへの分離
   - minions.ts, {red,yellow,blue}Minion.ts
 - プロンプト：
-  - Minion.updateBurningでdieFromEatingを呼んでいますが、dieFromEatingという名前は適切ではありません。適切な名前に修正してください。関数のコメントも。
   - リファクタリング案を挙げてください。特に src/objects/minion は複雑なので整理したいです。役割ごとにファイルが分かれていると良さそうですかね。ファイル名/関数名/変数名の変更や移動や、public/privateなどの変更も必要に応じて行って構いません。動作に変更を与えないのなら、大胆に変更してしまって構いません。
   - Waterオブジェクトに対するMinionの処理を実装してください。
     - BlueでないMinionがWaterに触れているとき、Minionは特定の状態「溺れている」になります。

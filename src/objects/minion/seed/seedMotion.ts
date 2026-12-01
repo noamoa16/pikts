@@ -1,5 +1,5 @@
 import { Vector3 } from "#vendor/babylon";
-import { Random } from "../../core/random";
+import { Random } from "../../../core/random";
 
 export const SEED_MOTION_DURATION_SECONDS = 1.5;
 

@@ -1,12 +1,12 @@
 import { Vector2 } from "#vendor/babylon";
-import { rotate2D, toVector2, toVector3 } from "../../core/math";
-import { Random } from "../../core/random";
-import { Carriable } from "../carriable/carriable";
-import { Entity } from "../entity";
-import { Player } from "../player/player";
+import { rotate2D, toVector2, toVector3 } from "../../../core/math";
+import { Random } from "../../../core/random";
+import { Carriable } from "../../carriable/carriable";
+import { Entity } from "../../entity";
+import { Player } from "../../player/player";
 import { calcSeparationDirection } from "./movement";
-import { Minion } from "./minion";
-import { MinionState } from "./state";
+import { Minion } from "../minion";
+import { MinionState } from "../state";
 
 /** 重なった Entity から Minion を押し出す */
 export function separateFromOverlappingEntities(

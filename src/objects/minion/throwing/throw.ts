@@ -1,8 +1,8 @@
 import { Vector2, Vector3 } from "#vendor/babylon";
-import { atan, toVector2 } from "../../core/math";
-import { Sphere } from "../../physics/figure";
-import type { Entity } from "../entity";
-import { Player } from "../player/player";
+import { atan, toVector2 } from "../../../core/math";
+import { Sphere } from "../../../physics/figure";
+import type { Entity } from "../../entity";
+import { Player } from "../../player/player";
 
 const HELD_DIFF_HORIZONTAL = 1 / 4;
 const HELD_DIFF_VERTICAL = 1 / 8;

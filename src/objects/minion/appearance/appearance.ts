@@ -1,8 +1,8 @@
 import { Color3, Mesh, Scene, StandardMaterial } from "#vendor/babylon";
-import { Color } from "../../rendering/color";
-import { MinionColor, minionColorToColor3 } from "./color";
-import { MinionState } from "./state";
-import { Plant } from "./parts/plant";
+import { Color } from "../../../rendering/color";
+import { MinionColor, minionColorToColor3 } from "../color";
+import { MinionState } from "../state";
+import { Plant } from "./plant";
 
 export class MinionAppearance {
     constructor(
