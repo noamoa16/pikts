@@ -180,7 +180,7 @@ export abstract class Minion extends Entity {
         this.updateColor();
     }
 
-    /** 炎に触れたとき、耐性がなければ燃焼状態にする。 */
+    /** 炎に触れたとき、耐性がなければ燃焼状態にする */
     public becomeBurning(): void {
         if (this.fireResistant || this.state === MinionState.eaten) return;
         this.carried?.removeCarrier(this);
@@ -401,7 +401,7 @@ export abstract class Minion extends Entity {
         this.groundingPosition = position.clone();
     }
 
-    /** 捕食者が捕食中に倒された場合に呼ぶ。 */
+    /** 捕食者が捕食中に倒されたとき */
     public dieFromEating(): void {
         const deathPosition = this.position.clone();
         this.remove();

@@ -231,6 +231,9 @@ function updateFree(
     actions.setCollisionsEnabled(true);
 }
 
+/**
+ * 攻撃状態のとき
+ */
 function updateAttack(
     minion: Minion,
     deltaSeconds: number,
@@ -263,6 +266,9 @@ function updateAttack(
     actions.setCollisionsEnabled(true);
 }
 
+/**
+ * 運搬状態のとき
+ */
 function updateCarrying(
     minion: Minion,
     deltaSeconds: number,
