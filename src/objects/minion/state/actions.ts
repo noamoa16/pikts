@@ -20,4 +20,5 @@ export type MinionStateUpdateActions = {
     stopSelfMovement(): void;
     stopMovement(): void;
     updateBurning(deltaSeconds: number): void;
+    updateDrowning(deltaSeconds: number): void;
 };

@@ -23,12 +23,14 @@ import {
     separateFromOverlappingMinions,
 } from "./movement/separation";
 import { findBlockWallEscape, wasMovementBlocked } from "./movement/blockWallEscape";
+import { Water } from "../water";
 
 export { MinionState } from "./state";
 
 export abstract class Minion extends Entity {
     public static readonly FIRE_RESISTANT: boolean = false;
     public static readonly BURNING_DURATION_SECONDS = 2;
+    public static readonly DROWNING_DURATION_SECONDS = Minion.BURNING_DURATION_SECONDS;
     public static readonly COLOR_ORDER: readonly MinionColor[] = [
         MinionColor.red,
         MinionColor.yellow,
@@ -47,6 +49,9 @@ export abstract class Minion extends Entity {
     private burningElapsedSeconds = 0;
     private burningDirection = Vector3.Zero();
     private burningDirectionRemainingSeconds = 0;
+    private drowningElapsedSeconds = 0;
+    private drowningWhistleTarget: Vector3 | null = null;
+    private drowningRotationBase: { x: number; y: number } | null = null;
     public get state(): MinionState { return this.currentState; }
     public set state(state: MinionState) {
         const previousState = this.currentState;
@@ -60,6 +65,18 @@ export abstract class Minion extends Entity {
         } else if (state !== MinionState.burning) {
             this.burningElapsedSeconds = 0;
             this.burningDirectionRemainingSeconds = 0;
+        }
+        if (state === MinionState.drowning && previousState !== MinionState.drowning) {
+            this.drowningElapsedSeconds = 0;
+            this.drowningRotationBase = { x: this.rotation.x, y: this.rotation.y };
+        } else if (state !== MinionState.drowning && previousState === MinionState.drowning) {
+            this.drowningElapsedSeconds = 0;
+            this.drowningWhistleTarget = null;
+            if (this.drowningRotationBase) {
+                this.rotation.x = this.drowningRotationBase.x;
+                this.rotation.y = this.drowningRotationBase.y;
+            }
+            this.drowningRotationBase = null;
         }
         if (previousState === MinionState.thrown && state !== MinionState.thrown) {
             this.rotationEffects.finishThrow(this.rotation);
@@ -109,6 +126,7 @@ export abstract class Minion extends Entity {
         },
         setCollisionsEnabled: enabled => { this.checkCollisions = enabled; },
         updateBurning: deltaSeconds => this.updateBurning(deltaSeconds),
+        updateDrowning: deltaSeconds => this.updateDrowning(deltaSeconds),
     };
 
     // 掴み/投げ
@@ -182,6 +200,49 @@ export abstract class Minion extends Entity {
         this.clearDisbandMovement();
         this.state = MinionState.burning;
         this.velocity = Vector3.Zero();
+    }
+
+    /** 水に触れたとき、Blue 以外を溺れている状態にする */
+    public becomeDrowning(): void {
+        if (this.minionColor === MinionColor.blue || this.state === MinionState.eaten) return;
+        this.carried?.removeCarrier(this);
+        this.follower = null;
+        this.carried = null;
+        this.attackTarget = null;
+        this.clearDisbandMovement();
+        this.state = MinionState.drowning;
+        this.velocity = Vector3.Zero();
+    }
+
+    /** 笛の範囲内にいる間だけ、溺れている Minion の移動目標を設定 */
+    public setDrowningWhistleTarget(target: Vector3 | null): void {
+        if (this.state === MinionState.drowning) {
+            this.drowningWhistleTarget = target?.clone() ?? null;
+        }
+    }
+
+    /** 溺れている間は半速で移動し、揺れながら一定時間後に死亡 */
+    public updateDrowning(deltaSeconds: number): void {
+        this.drowningElapsedSeconds += deltaSeconds;
+        if (this.drowningElapsedSeconds >= Minion.DROWNING_DURATION_SECONDS) {
+            this.die();
+            return;
+        }
+
+        const rotationBase = this.drowningRotationBase;
+        if (rotationBase) {
+            const phase = this.game.time * 24;
+            this.rotation.x = rotationBase.x + Math.sin(phase + this.id) * Math.PI / 4;
+            this.rotation.y = rotationBase.y + Math.sin(phase * 1.37 + this.id * 2) * Math.PI / 4;
+        }
+
+        if (this.drowningWhistleTarget) {
+            const direction = this.drowningWhistleTarget.subtract(this.position);
+            direction.z = 0;
+            if (direction.lengthSquared() === 0) return;
+            direction.normalize().scaleInPlace(this.speed * deltaSeconds / 2);
+            this.moveFor(direction);
+        }
     }
 
     public get fireResistant(): boolean {
@@ -288,10 +349,23 @@ export abstract class Minion extends Entity {
     }
 
     override onCollisionEnter(entity: Entity): void {
+        if (entity instanceof Water) {
+            this.becomeDrowning();
+            return;
+        }
         if(entity instanceof Player){
             if(this.state == MinionState.free){
                 this.becomeFollowing(entity, 'プレイヤーと衝突');
             }
+        }
+    }
+
+    override onCollisionExit(entity: Entity): void {
+        if (entity instanceof Water && this.state === MinionState.drowning) {
+            const touchingAnotherWater = this.game.objects.some(object =>
+                object instanceof Water && object !== entity && this.figure.intersects(object.figure),
+            );
+            if (!touchingAnotherWater) this.becomeFree();
         }
     }
 

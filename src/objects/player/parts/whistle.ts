@@ -92,6 +92,9 @@ export class Whistle {
     }
 
     public update(deltaSeconds: number, objects: Entity[]) {
+        for (const object of objects) {
+            if (object instanceof Minion) object.setDrowningWhistleTarget(null);
+        }
         if(this.active){
             this.activeSeconds += deltaSeconds;
         }
@@ -119,6 +122,10 @@ export class Whistle {
             for(const object of objects){
                 if(object instanceof Minion){
                     if(object.figure.intersects(whistleFigure)){
+                        if (object.state === MinionState.drowning) {
+                            object.setDrowningWhistleTarget(this.player.position);
+                            continue;
+                        }
                         if([MinionState.free, MinionState.carrying, MinionState.attack, MinionState.burning].includes(object.state)){
                             object.becomeFollowing(this.player, '笛で呼ばれた');
                         }

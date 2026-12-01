@@ -9,4 +9,5 @@ export enum MinionState {
     buried,
     eaten,
     burning,
+    drowning,
 }
