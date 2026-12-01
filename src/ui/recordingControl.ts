@@ -1,6 +1,6 @@
 import { getViewportUiScale } from "./viewportScale";
 
-const MAX_RECORDING_MS = 30_000;
+const MAX_RECORDING_SECONDS = 60;
 
 /** UI and browser recording lifecycle for a mirrored game canvas. */
 export class RecordingControl {
@@ -39,8 +39,8 @@ export class RecordingControl {
 
         const button = document.createElement("button");
         button.type = "button";
-        button.textContent = "Record (30s max)";
-        button.setAttribute("aria-label", "Start game recording, maximum 30 seconds");
+        button.textContent = `Record (${MAX_RECORDING_SECONDS}s max)`;
+        button.setAttribute("aria-label", `Start game recording, maximum ${MAX_RECORDING_SECONDS} seconds`);
         Object.assign(button.style, {
             flex: "1",
             padding: "7px 9px",
@@ -55,7 +55,7 @@ export class RecordingControl {
         button.addEventListener("click", this.toggleRecording);
 
         const status = document.createElement("span");
-        status.textContent = "00:30";
+        status.textContent = this.formatTime(MAX_RECORDING_SECONDS);
         status.setAttribute("role", "status");
         status.setAttribute("aria-live", "polite");
         status.style.whiteSpace = "nowrap";
@@ -108,7 +108,7 @@ export class RecordingControl {
             this.recordingChunks = [];
             this.recorder = recorder;
             this.recordingStartedAt = performance.now();
-            this.setStatus("REC 00:30");
+            this.setStatus(`REC ${this.formatTime(MAX_RECORDING_SECONDS)}`);
             this.button.textContent = "Stop recording";
             this.button.style.background = "#8b1e1e";
 
@@ -157,9 +157,9 @@ export class RecordingControl {
 
     private readonly updateRecordingTime = (): void => {
         const elapsed = performance.now() - this.recordingStartedAt;
-        const remainingSeconds = Math.max(0, Math.ceil((MAX_RECORDING_MS - elapsed) / 1000));
+        const remainingSeconds = Math.max(0, Math.ceil((MAX_RECORDING_SECONDS * 1000 - elapsed) / 1000));
         this.setStatus(`REC ${this.formatTime(remainingSeconds)}`);
-        if (elapsed >= MAX_RECORDING_MS && this.recorder?.state === "recording") {
+        if (elapsed >= MAX_RECORDING_SECONDS * 1000 && this.recorder?.state === "recording") {
             this.recorder.stop();
         }
     };
@@ -199,7 +199,7 @@ export class RecordingControl {
         this.recordingCanvas = null;
         this.recorder = null;
         this.recordingChunks = [];
-        this.button.textContent = "Record (30s max)";
+        this.button.textContent = `Record (${MAX_RECORDING_SECONDS}s max)`;
         this.button.style.background = "#e84b4b";
     }
 
@@ -208,7 +208,9 @@ export class RecordingControl {
     }
 
     private formatTime(seconds: number): string {
-        return `00:${seconds.toString().padStart(2, "0")}`;
+        const minutes = Math.floor(seconds / 60);
+        const remainingSeconds = seconds % 60;
+        return `${minutes.toString().padStart(2, "0")}:${remainingSeconds.toString().padStart(2, "0")}`;
     }
 
     public dispose(): void {

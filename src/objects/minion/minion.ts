@@ -97,7 +97,22 @@ export abstract class Minion extends Entity {
      * Minionの更新時アクション
      */
     private readonly stateUpdateActions: MinionStateUpdateActions = {
-        moveFor: (direction, ignoredEntities) => { this.moveFor(direction, { ignoredEntities }); },
+        moveFor: (direction, ignoredEntities, prioritizeMinionMovement) => {
+            const ignored = prioritizeMinionMovement
+                ? [
+                    ...(ignoredEntities ?? []),
+                    ...this.game.objects.filter((object): object is Minion =>
+                        object instanceof Minion && object !== this,
+                    ),
+                ]
+                : ignoredEntities;
+            this.moveFor(direction, { ignoredEntities: ignored });
+        },
+        getFollowingMinions: () => this.game.objects.filter((object): object is Minion =>
+            object instanceof Minion
+            && object.state === MinionState.following
+            && object.follower === this.follower,
+        ),
         separateFromOverlappingEntities: deltaSeconds => separateFromOverlappingEntities(
             this, this.game.objects, deltaSeconds,
         ),

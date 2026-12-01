@@ -1,9 +1,5 @@
-- minions ディレクトリへの分離
-  - minions.ts, {red,yellow,blue}Minion.ts
-- プロンプト：
-  - PlayerがMinionを掴んでいるとき、Minionが色ごとに整列する処理があると思いますが、他のMinionに引っかかって整列があまりできていません。他のMinionをどかしてでも色ごとに整列する優先度を上げてください。
-    - PlayerがMinionたちをdisbandした際にも、色ごとに分かれる処理がありますが、このときも他のMinionに引っかかるので、他のMinionをどかしてでも色ごとに分かれる優先度を上げてください。
 - エキスオブジェクト
+- Onion からの Minion 引き出し処理
 - サウンドの追加
 - update系の処理をGameに集約する
 - 衝突判定の高速化

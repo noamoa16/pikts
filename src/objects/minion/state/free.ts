@@ -51,7 +51,7 @@ export function updateFreeState(
             minion.speed,
             disbandMoveTime,
             0,
-        ));
+        ), undefined, true);
         actions.setCollisionsEnabled(true);
         return;
     }

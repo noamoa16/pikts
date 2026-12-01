@@ -47,15 +47,31 @@ export function calcMinionHoldFormationMoveVector(
     heldColor: MinionColor,
     speed: number,
     deltaSeconds: number,
+    sameColorIndex = 0,
+    sameColorCount = 1,
+    followingColors: readonly MinionColor[] = [color],
 ): Vector3 {
-    const FORMATION_GAP = 0.35;
+    const COLOR_GROUP_GAP = 0.6;
     const STOPPING_DISTANCE = 0.1;
     const colors = [MinionColor.red, MinionColor.yellow, MinionColor.blue];
-    const colorIndex = colors.indexOf(color);
     const heldColorIndex = colors.indexOf(heldColor);
-    const formationIndex = (colorIndex - heldColorIndex + colors.length) % colors.length;
-    const distanceBehindPlayer = 0.5 + formationIndex * FORMATION_GAP;
-    const targetOffset = rotate2D(-distanceBehindPlayer, 0, playerRotation);
+    const colorsStartingAtHeld = [
+        ...colors.slice(heldColorIndex),
+        ...colors.slice(0, heldColorIndex),
+    ];
+    const availableColors = new Set([heldColor, ...followingColors]);
+    const formationColors = colorsStartingAtHeld.filter(availableColor =>
+        availableColors.has(availableColor),
+    );
+    const formationIndex = Math.max(0, formationColors.indexOf(color));
+    const distanceBehindPlayer = 0.45 + formationIndex * COLOR_GROUP_GAP;
+    const slotGap = getMinionFormationSlotGap(sameColorCount);
+    const slotOffset = getMinionFormationSlotOffset(sameColorIndex, sameColorCount, slotGap);
+    const targetOffset = rotate2D(
+        -distanceBehindPlayer + slotOffset.y,
+        slotOffset.x,
+        playerRotation,
+    );
     const target = toVector2(playerPosition).add(targetOffset);
     const toTarget = target.subtract(toVector2(minionPosition));
     const distance = toTarget.length();
@@ -64,6 +80,41 @@ export function calcMinionHoldFormationMoveVector(
     return toVector3(toTarget.normalize().scale(
         Math.min(speed * deltaSeconds, distance - STOPPING_DISTANCE),
     ));
+}
+
+/** Keep large color groups compact by adding columns before extending them farther behind. */
+export function getMinionFormationSlotOffset(
+    index: number,
+    count: number,
+    gap: number,
+): { x: number; y: number } {
+    const SAFE_COUNT = Math.max(1, count);
+    const columns = Math.min(SAFE_COUNT, Math.max(3, Math.ceil(SAFE_COUNT / 3)));
+    const rows = Math.ceil(SAFE_COUNT / columns);
+    const row = Math.floor(index / columns);
+    const column = index % columns;
+    const columnsInRow = Math.min(columns, SAFE_COUNT - row * columns);
+
+    return {
+        x: (column - (columnsInRow - 1) / 2) * gap,
+        y: (row - (rows - 1) / 2) * gap,
+    };
+}
+
+/**
+ * 整列時のMinion同士の間隔
+ * 1匹 → BASE_SLOT_GAP
+ * 64匹以上 → MIN_SLOT_GAP
+ **/
+export function getMinionFormationSlotGap(count: number): number {
+    const BASE_SLOT_GAP = 0.24;
+    const MIN_SLOT_GAP = 0.12;
+    const GAP_REDUCTION_PER_DOUBLING = 0.02;
+
+    return Math.max(
+        MIN_SLOT_GAP,
+        BASE_SLOT_GAP - GAP_REDUCTION_PER_DOUBLING * Math.log2(Math.max(1, count)),
+    );
 }
 
 /** Move a Minion away from nearby enemies, with stronger steering at close range. */

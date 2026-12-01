@@ -2,9 +2,15 @@ import type { Vector3 } from "#vendor/babylon";
 import type { Carriable } from "../../carriable/carriable";
 import type { Enemy } from "../../enemy/enemy";
 import type { Entity } from "../../entity";
+import type { Minion } from "../minion";
 
 export type MinionStateUpdateActions = {
-    moveFor(direction: Vector3, ignoredEntities?: readonly Entity[]): void;
+    moveFor(
+        direction: Vector3,
+        ignoredEntities?: readonly Entity[],
+        prioritizeMinionMovement?: boolean,
+    ): void;
+    getFollowingMinions(): Minion[];
     separateFromOverlappingEntities(deltaSeconds: number): void;
     updateHeldPosition(): void;
     isThrownLanded(): boolean;

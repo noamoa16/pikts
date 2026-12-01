@@ -1,14 +1,22 @@
 import { Vector3, type Engine } from "#vendor/babylon";
+import { clamp } from "../core/math";
 import { isMoveAction, type Action } from "../actions/action";
 import type { Game } from "../game";
 import { Minion } from "../objects/minion/minion";
 import { MinionColor } from "../objects/minion/color";
+import {
+    getMinionFormationSlotGap,
+    getMinionFormationSlotOffset,
+} from "../objects/minion/movement/movement";
 import { MinionState } from "../objects/minion/state";
 import { RedMinion, YellowMinion, BlueMinion } from "../objects/minion/minions";
 import { Player } from "../objects/player/player";
 import { Dpad } from "../ui/dpad";
 
+const DISBAND_COLOR_TARGET_BASE_DISTANCE = 0.6;
+const DISBAND_COLOR_TARGET_DISTANCE_PER_DOUBLING = 0.2;
 const DISBAND_COLOR_TARGET_MIN_DISTANCE = 1.25;
+const DISBAND_COLOR_TARGET_MAX_DISTANCE = 1.8;
 
 /** ゲーム共通のキーボード・D-pad入力とアクションを管理する。 */
 export class GameInput {
@@ -100,13 +108,29 @@ export class GameInput {
                 targetsByColor.set(color, { x: average.x / average.count, y: average.y / average.count });
             }
         }
-        separateDisbandTargets(targetsByColor);
+        separateDisbandTargets(targetsByColor, following.length);
 
+        const minionsByColor = new Map<MinionColor, Minion[]>();
+        for (const minion of following) {
+            const group = minionsByColor.get(minion.minionColor) ?? [];
+            group.push(minion);
+            minionsByColor.set(minion.minionColor, group);
+        }
+        for (const group of minionsByColor.values()) {
+            group.sort((a, b) => a.id - b.id);
+        }
         for (const minion of following) {
             const target = targetsByColor.get(minion.minionColor)!;
+            const group = minionsByColor.get(minion.minionColor)!;
+            const slotIndex = group.indexOf(minion);
+            const slotOffset = getMinionFormationSlotOffset(
+                slotIndex,
+                group.length,
+                getMinionFormationSlotGap(group.length),
+            );
             minion.becomeDisbanded(new Vector3(
-                target.x,
-                target.y,
+                target.x + slotOffset.x,
+                target.y + slotOffset.y,
                 0,
             ));
         }
@@ -123,8 +147,17 @@ export class GameInput {
     }
 }
 
-function separateDisbandTargets(targetsByColor: Map<MinionColor, { x: number; y: number }>): void {
+function separateDisbandTargets(
+    targetsByColor: Map<MinionColor, { x: number; y: number }>,
+    minionCount: number,
+): void {
     const targets = [...targetsByColor.entries()];
+    const minimumDistance = clamp(
+        DISBAND_COLOR_TARGET_BASE_DISTANCE
+            + DISBAND_COLOR_TARGET_DISTANCE_PER_DOUBLING * Math.log2(Math.max(1, minionCount)),
+        DISBAND_COLOR_TARGET_MIN_DISTANCE,
+        DISBAND_COLOR_TARGET_MAX_DISTANCE,
+    );
 
     // Push nearby color averages apart while keeping their original averages as much as possible.
     for (let iteration = 0; iteration < 32; iteration++) {
@@ -136,7 +169,7 @@ function separateDisbandTargets(targetsByColor: Map<MinionColor, { x: number; y:
                 let dx = second.x - first.x;
                 let dy = second.y - first.y;
                 let distance = Math.hypot(dx, dy);
-                if (distance >= DISBAND_COLOR_TARGET_MIN_DISTANCE) continue;
+                if (distance >= minimumDistance) continue;
 
                 let directionLength = distance;
                 if (distance === 0) {
@@ -148,7 +181,7 @@ function separateDisbandTargets(targetsByColor: Map<MinionColor, { x: number; y:
                     directionLength = 1;
                 }
 
-                const pushDistance = (DISBAND_COLOR_TARGET_MIN_DISTANCE - distance) / 2;
+                const pushDistance = (minimumDistance - distance) / 2;
                 const pushX = dx / directionLength * pushDistance;
                 const pushY = dy / directionLength * pushDistance;
                 first.x -= pushX;

@@ -12,6 +12,15 @@ export function updateFollowingState(
         return;
     }
 
+    const followingMinions = minion.follower.hasHoldingMinion
+        ? actions.getFollowingMinions()
+        : [];
+    const colorMinions = minion.follower.hasHoldingMinion
+        ? followingMinions
+            .filter(other => other.minionColor === minion.minionColor)
+            .sort((a, b) => a.id - b.id)
+        : [];
+    const followingColors = [...new Set(followingMinions.map(other => other.minionColor))];
     const moveVector = minion.follower.hasHoldingMinion
         ? calcMinionHoldFormationMoveVector(
             minion.groundingPosition,
@@ -21,6 +30,9 @@ export function updateFollowingState(
             minion.follower.heldMinionColor ?? minion.minionColor,
             minion.speed,
             deltaSeconds,
+            Math.max(0, colorMinions.findIndex(other => other === minion)),
+            colorMinions.length,
+            followingColors,
         )
         : calcMinionFollowMoveVector(
             minion.groundingPosition,
@@ -43,7 +55,11 @@ export function updateFollowingState(
     const overlappingEnemies = nearbyEnemies.filter(enemy =>
         minion.distanceToSurface(enemy) <= 0,
     );
-    actions.moveFor(combinedMove, overlappingEnemies);
+    actions.moveFor(
+        combinedMove,
+        overlappingEnemies,
+        minion.follower.hasHoldingMinion,
+    );
     if (combinedMove.lengthSquared() === 0) {
         actions.separateFromOverlappingEntities(deltaSeconds);
     }
