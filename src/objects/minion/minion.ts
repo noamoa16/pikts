@@ -3,15 +3,11 @@ import { Shape } from "../../physics/figure";
 import { Game } from "../../game";
 import { Entity } from "../entity";
 import { Player } from "../player/player";
-import { Cursor } from "../player/parts/cursor";
 import { MinionState } from "./state";
 import { updateMinionState, type MinionStateUpdateActions } from "./state/updateState";
-import {
-    calcHeldPosition,
-    calcThrownSafeInitialPosition,
-    calcThrownInitialVelocity,
-    canMinionSpawnAt,
-} from "./throwing/throw";
+import { calcHeldPosition } from "./throwing/trajectory";
+import { createMinionThrowLaunch } from "./throwing/launch";
+import { MinionThrowLanding } from "./throwing/landing";
 import { Random } from "../../core/random";
 import { Carriable } from "../carriable/carriable";
 import { Enemy } from "../enemy/enemy";
@@ -73,9 +69,7 @@ export abstract class Minion extends Entity {
     public carried: Carriable | null = null;
     public attackTarget: Enemy | null = null;
     private attackElapsedSeconds = 0;
-    private lastThrownPreviousPosition: Vector3 | null = null;
-    private lastThrownCurrentPosition: Vector3 | null = null;
-    private lastThrownWasDescending = false;
+    private readonly throwLanding = new MinionThrowLanding();
     private disbandTarget: Vector3 | null = null;
     private disbandRemainingSeconds = 0;
     private readonly seedMotion = new SeedMotion();
@@ -133,9 +127,7 @@ export abstract class Minion extends Entity {
     }
 
     override update(deltaSeconds: number): void {
-        this.lastThrownPreviousPosition = null;
-        this.lastThrownCurrentPosition = null;
-        this.lastThrownWasDescending = false;
+        this.throwLanding.beginUpdate();
 
         if (this.state === MinionState.eaten) {
             this.updateColor();
@@ -153,9 +145,11 @@ export abstract class Minion extends Entity {
         const positionBeforePhysicsUpdate = this.position.clone();
         super.update(deltaSeconds);
         if (this.state === MinionState.thrown) {
-            this.lastThrownPreviousPosition = positionBeforePhysicsUpdate;
-            this.lastThrownCurrentPosition = this.position.clone();
-            this.lastThrownWasDescending = this.prevVelocity.z < 0;
+            this.throwLanding.recordPhysicsUpdate(
+                positionBeforePhysicsUpdate,
+                this.position.clone(),
+                this.prevVelocity.z < 0,
+            );
         }
         const positionBeforeStateUpdate = this.position.clone();
         updateMinionState(this, deltaSeconds, this.stateUpdateActions);
@@ -217,20 +211,7 @@ export abstract class Minion extends Entity {
 
     /** Whether the most recent thrown update ended in a downward landing on an Enemy's top. */
     public wasThrownOntoTopOf(enemy: Enemy): boolean {
-        const previousPosition = this.lastThrownPreviousPosition;
-        const currentPosition = this.lastThrownCurrentPosition;
-        if (!previousPosition || !currentPosition || !this.lastThrownWasDescending) return false;
-
-        if (enemy.shape === Shape.Sphere) {
-            return currentPosition.z >= enemy.position.z;
-        }
-
-        const enemyTop = enemy.topPosition.z;
-        const previousBottom = previousPosition.z - this.size / 2;
-        const currentBottom = currentPosition.z - this.size / 2;
-        const tolerance = 1e-4;
-        return previousBottom >= enemyTop - tolerance
-            && currentBottom <= enemyTop + tolerance;
+        return this.throwLanding.wasThrownOntoTopOf(enemy, this.size);
     }
 
     /** Onion から生まれた直後の軌道を設定する */
@@ -507,50 +488,26 @@ export abstract class Minion extends Entity {
         );
     }
     
-    /** Minionを投げる際の安全な初期位置 */
-    private calcThrownSafeInitialPosition(): Vector3 {
-        if(!this.follower){
-            throw new Error("Player should not be null");
-        }
-
-        return calcThrownSafeInitialPosition({
-            playerPosition: this.follower.position,
-            playerRotation: this.follower.rotation.z,
-            cursorPosition: this.follower.cursor.unrotatedPosition,
-            playerSpeed: Player.SPEED,
-            gravityZ: this.scene.gravity.z,
-            thrownMaxHeight: this.thrownMaxHeight,
-            minionSize: this.size,
-            cursorDistance: Cursor.CURSOR_DISTANCE,
-            canSpawnAt: position => canMinionSpawnAt(
-                position, this.id, this.size, this.game.objects,
-            ),
-        });
-    }
     public becomeThrown(){
         this.state = MinionState.thrown;
-        if(!this.follower){
+        const player = this.follower;
+        if(!player){
             throw new Error("Player should not be null");
         }
-        this.position = this.calcThrownSafeInitialPosition();
-
-        const MAX_ANGLE = Math.PI / 128;
-
-        // Minionごとにベクトルを少しずらして重ならないようにする
-        const deltaAngle = Random.uniform(-MAX_ANGLE, MAX_ANGLE);
-        const velocity = calcThrownInitialVelocity(
-            this.follower.cursor.unrotatedPosition,
-            this.follower.velocity,
-            Player.SPEED,
-            this.scene.gravity.z,
-            this.thrownMaxHeight,
-            deltaAngle,
-        );
-        this.velocity = velocity.clone();
+        const launch = createMinionThrowLaunch({
+            player,
+            minionId: this.id,
+            minionSize: this.size,
+            thrownMaxHeight: this.thrownMaxHeight,
+            gravityZ: this.scene.gravity.z,
+            entities: this.game.objects,
+        });
+        this.position = launch.position;
+        this.velocity = launch.velocity.clone();
         console.log('Minion.becomeThrown', {
             id: this.id,
-            velocity,
-            cursorVector: this.follower.cursor.unrotatedPosition,
+            velocity: launch.velocity,
+            cursorVector: player.cursor.unrotatedPosition,
         });
         this.follower = null;
     }
