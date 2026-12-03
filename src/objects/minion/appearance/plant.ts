@@ -9,12 +9,21 @@ import {
 import { getGlowLayer } from "../../../rendering/glowLayer";
 import { Minion } from "../minion";
 
+export enum PlantState {
+    leaf = "leaf",
+    flower = "flower",
+}
+
 /** Minion の頭頂部に付ける、当たり判定のない植物パーツ */
 export class Plant {
     private readonly leafMaterial: StandardMaterial;
     private readonly stemMaterial: StandardMaterial;
     private readonly veinMaterial: StandardMaterial;
     private readonly glowMaterial: StandardMaterial;
+    private currentState = PlantState.leaf;
+    private burning = false;
+
+    public get state(): PlantState { return this.currentState; }
 
     constructor(scene: Scene, minion: Minion) {
         // 指定形状の高さ 2 を Minion の直径に合わせて縮小する。
@@ -110,13 +119,25 @@ export class Plant {
     }
 
     public setBurning(burning: boolean): void {
-        this.leafMaterial.diffuseColor = burning
+        this.burning = burning;
+        this.updatePlantColors();
+    }
+
+    public becomeFlower(): void {
+        this.currentState = PlantState.flower;
+        this.updatePlantColors();
+    }
+
+    private updatePlantColors(): void {
+        this.leafMaterial.diffuseColor = this.burning
             ? new Color3(1, 0, 0)
-            : new Color3(0.2, 0.75, 0.2);
-        this.stemMaterial.diffuseColor = burning
+            : this.currentState === PlantState.flower
+                ? new Color3(1, 1, 1)
+                : new Color3(0.2, 0.75, 0.2);
+        this.stemMaterial.diffuseColor = this.burning
             ? new Color3(0.65, 0.04, 0.04)
             : new Color3(0.12, 0.55, 0.12);
-        this.veinMaterial.diffuseColor = burning
+        this.veinMaterial.diffuseColor = this.burning
             ? new Color3(0.35, 0.02, 0.02)
             : new Color3(0.02, 0.25, 0.04);
     }

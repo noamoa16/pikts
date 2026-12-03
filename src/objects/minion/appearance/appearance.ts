@@ -16,6 +16,10 @@ export class MinionAppearance {
         this.mesh.material = material;
     }
 
+    public becomeFlower(): void {
+        this.plant.becomeFlower();
+    }
+
     public update(color: MinionColor, state: MinionState): void {
         const glowColor = state === MinionState.buried
             ? minionColorToColor3(color)

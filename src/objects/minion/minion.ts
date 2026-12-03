@@ -24,6 +24,7 @@ import {
 } from "./movement/separation";
 import { findBlockWallEscape, wasMovementBlocked } from "./movement/blockWallEscape";
 import { Water } from "../water";
+import { Nectar } from "../nectar";
 
 export { MinionState } from "./state";
 
@@ -364,6 +365,11 @@ export abstract class Minion extends Entity {
     }
 
     override onCollisionEnter(entity: Entity): void {
+        if (entity instanceof Nectar) {
+            this.appearance.becomeFlower();
+            entity.consume();
+            return;
+        }
         if (entity instanceof Water) {
             this.becomeDrowning();
             return;
