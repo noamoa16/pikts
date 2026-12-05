@@ -2,9 +2,11 @@ import { Color3, Mesh, Scene, StandardMaterial } from "#vendor/babylon";
 import { Color } from "../../../rendering/color";
 import { MinionColor, minionColorToColor3 } from "../color";
 import { MinionState } from "../state";
-import { Plant } from "./plant";
+import { Plant, PlantState } from "./plant";
 
 export class MinionAppearance {
+    public get plantState(): PlantState { return this.plant.state; }
+
     constructor(
         private readonly mesh: Mesh,
         private readonly plant: Plant,

@@ -156,9 +156,9 @@ export abstract class Carriable extends Entity {
     }
 
     public calcCarryingSpeed(): number{
-        const count = this.carriers.length;
-        if(count >= this.minCarriers){
-            const baseSpeed = 0.5 * ((count - this.minCarriers + 1) / this.maxCarriers + 1);
+        const carryingSpeed = this.carriers.reduce((total, carrier) => total + carrier.carryingSpeed, 0);
+        if(this.carriers.length >= this.minCarriers){
+            const baseSpeed = 0.5 * ((carryingSpeed - this.minCarriers + 1) / this.maxCarriers + 1);
             return baseSpeed;
         }
         else{

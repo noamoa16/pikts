@@ -12,7 +12,7 @@ import { Random } from "../../core/random";
 import { Carriable } from "../carriable/carriable";
 import { Enemy } from "../enemy/enemy";
 import { MinionColor, minionColorToColor3 } from "./color";
-import { Plant } from "./appearance/plant";
+import { Plant, PlantState } from "./appearance/plant";
 import { SeedMotion } from "./seed/seedMotion";
 import { MinionAppearance } from "./appearance/appearance";
 import { MinionRotation } from "./movement/rotation";
@@ -44,6 +44,10 @@ export abstract class Minion extends Entity {
     public static readonly FREE_SEARCH_DISTANCE = 0.75;
     public static readonly FREE_PICKUP_DISTANCE = 0.5;
     public static readonly FOLLOW_ENEMY_AVOIDANCE_DISTANCE = 0.75;
+    public static readonly LEAF_MOVE_SPEED = 3;
+    public static readonly FLOWER_MOVE_SPEED = 5;
+    public static readonly LEAF_CARRYING_SPEED = 1;
+    public static readonly FLOWER_CARRYING_SPEED = 2;
     private static readonly FLOWER_TRANSITION_MOVEMENT_LOCK_SECONDS = 0.5;
 
     protected static readonly _ATTACK_POWER: number = 1.0;
@@ -102,6 +106,12 @@ export abstract class Minion extends Entity {
     private readonly seedMotion = new SeedMotion();
     private readonly appearance: MinionAppearance;
     private readonly rotationEffects = new MinionRotation();
+    public get plantState(): PlantState { return this.appearance.plantState; }
+    public get carryingSpeed(): number {
+        return this.plantState === PlantState.flower
+            ? Minion.FLOWER_CARRYING_SPEED
+            : Minion.LEAF_CARRYING_SPEED;
+    }
 
     /**
      * Minionの更新時アクション
@@ -161,7 +171,7 @@ export abstract class Minion extends Entity {
     constructor(game: Game, position: Vector3) {
         super(game, "minion", Shape.Sphere, 0.125, position, { fall: true });
         this.mesh.isPickable = true;
-        this.speed = 3;
+        this.speed = Minion.LEAF_MOVE_SPEED;
         this.collisionEventsEnabled = true;
 
         // 葉っぱパーツ
@@ -394,6 +404,7 @@ export abstract class Minion extends Entity {
     override onCollisionEnter(entity: Entity): void {
         if (entity instanceof Nectar) {
             this.appearance.becomeFlower();
+            this.speed = Minion.FLOWER_MOVE_SPEED;
             this.flowerTransitionMovementLockRemainingSeconds =
                 Minion.FLOWER_TRANSITION_MOVEMENT_LOCK_SECONDS;
             this.velocity = Vector3.Zero();
