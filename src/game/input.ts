@@ -37,6 +37,9 @@ export class GameInput {
                 onGameSpeed2xChange: enabled => {
                     game.debugGameSpeed2x = enabled;
                 },
+                onWhistlePullBuriedChange: enabled => {
+                    game.debugWhistlePullsBuriedMinions = enabled;
+                },
                 onAddMinions: () => this.addMinions(),
             } : undefined,
             context => game.gameHudDisplay.drawRecordingOverlay(context),

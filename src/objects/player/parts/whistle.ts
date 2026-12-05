@@ -122,6 +122,12 @@ export class Whistle {
             for(const object of objects){
                 if(object instanceof Minion){
                     if(object.figure.intersects(whistleFigure)){
+                        if (object.state === MinionState.buried) {
+                            if (this.game.debugWhistlePullsBuriedMinions) {
+                                object.becomePickedFromBuried(this.player);
+                            }
+                            continue;
+                        }
                         if (object.state === MinionState.drowning) {
                             object.setDrowningWhistleTarget(this.player.position);
                             continue;

@@ -1,6 +1,7 @@
 import type { Engine } from "#vendor/babylon";
 import type { Action } from "../../actions/action";
 import { GameSpeedControl } from "../gameSpeedControl";
+import { ToggleControl } from "../toggleControl";
 import { RecordingControl } from "../recordingControl";
 import { getViewportUiScale } from "../viewportScale";
 import { DpadButton } from "./button";
@@ -8,6 +9,7 @@ import { DpadButton } from "./button";
 type OnPressed = (action: Action, pressed: boolean) => void;
 type DebugControls = {
     onGameSpeed2xChange: (enabled: boolean) => void;
+    onWhistlePullBuriedChange: (enabled: boolean) => void;
     onAddMinions: () => void;
 };
 
@@ -20,6 +22,7 @@ export class Dpad {
     private holdDescription: HTMLSpanElement | null = null;
     private whistleDescription: HTMLSpanElement | null = null;
     private gameSpeedControl: GameSpeedControl | null = null;
+    private whistlePullBuriedControl: ToggleControl | null = null;
     private recordingControl: RecordingControl | null = null;
 
     constructor(
@@ -129,9 +132,17 @@ export class Dpad {
             touchAction: "manipulation",
         } satisfies Partial<CSSStyleDeclaration>);
 
+        this.whistlePullBuriedControl = new ToggleControl(
+            "Whistle pulls buried Minion",
+            controls.onWhistlePullBuriedChange,
+        );
         this.gameSpeedControl = new GameSpeedControl(controls.onGameSpeed2xChange);
         this.recordingControl = new RecordingControl(canvas, drawRecordingOverlay);
-        panel.append(this.gameSpeedControl.element, this.recordingControl.element);
+        panel.append(
+            this.whistlePullBuriedControl.element,
+            this.gameSpeedControl.element,
+            this.recordingControl.element,
+        );
         return panel;
     }
 
@@ -178,6 +189,7 @@ export class Dpad {
 
     public remove(): void {
         this.gameSpeedControl?.dispose();
+        this.whistlePullBuriedControl?.dispose();
         this.recordingControl?.dispose();
         this.container.remove();
     }

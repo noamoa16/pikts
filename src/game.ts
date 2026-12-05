@@ -30,6 +30,8 @@ export class Game {
     public readonly isDevelopment = import.meta.env.DEV;
     /** 開発時のゲーム速度切替 */
     public debugGameSpeed2x = false;
+    /** 開発時の笛による埋没Minion引き抜き切替 */
+    public debugWhistlePullsBuriedMinions = false;
     public readonly objects: Entity[] = [];
     public readonly effects: Effect[] = [];
     public readonly camera: MainCamera;
