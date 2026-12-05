@@ -1,8 +1,3 @@
-- プロンプト：
-  - Game Speed 2xの上に、「WhistleでMinionを引っこ抜ける」機能を追加して
-    - ON/OFFの2状態がある
-    - ONのとき、WhistleでFree MinionをFollowingにするかのように、Whistleで呼ばれたburiedなMinionに対してbecomePickedFromBuriedが実行されるようになります。
-  - MinionRotation.updateThrown について、Minionを斜め (xy方向の投げ速度をそれぞれv.x, v.yとして、min(|v.x|, |v.y|) が0に近い値ではない) に投げた際に、回転がおかしくなります。min(|v.x|, |v.y|) が0に近いときは問題ないです。修正して。(v.x, v.y) と 回転の軸が直交するように回転するべきです。
 - サウンドの追加
 - Onion内Minion数の初期値設定
 - 全部 Flower にするデバッグ用機能
