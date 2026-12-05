@@ -1,5 +1,11 @@
 import { Color3, CreateTorus, Scene, StandardMaterial, Vector2, Vector3 } from "#vendor/babylon";
 import { atan, normalizeAngle, rotate2D, toVector2, toVector3 } from "../../../core/math";
+import type { Game } from "../../../game";
+import { Block } from "../../block";
+import { Slope as SlopeEntity } from "../../slope";
+import { RectangularPrism, Slope as SlopeFigure, Sphere } from "../../../physics/figure";
+import { Sphere2RectPrism } from "../../../physics/figureImpl/sphere2RectPrism";
+import { Sphere2Slope } from "../../../physics/figureImpl/sphere2Slope";
 import { Color } from "../../../rendering/color";
 import { Player } from "../player";
 
@@ -7,9 +13,11 @@ export class Cursor {
     public readonly mesh;
     public static readonly CURSOR_DISTANCE = 2.5;
     public static readonly CURSOR_SPEED = 8.0;
+    private static readonly MAX_LIFT = 1;
 
     constructor(
         scene: Scene,
+        private readonly game: Game,
         private readonly player: Player
     ){
         this.mesh = CreateTorus(
@@ -56,7 +64,37 @@ export class Cursor {
         ){
             this.unrotatedPosition.scaleInPlace(Cursor.CURSOR_DISTANCE / this.unrotatedPosition.length());
         }
-        this.mesh.position = toVector3(rotate2D(this.unrotatedPosition, -this.player.rotation.z));
+        const localPosition = rotate2D(this.unrotatedPosition, -this.player.rotation.z);
+        const cursorCenter = this.player.position.add(toVector3(this.unrotatedPosition));
+        const cursorRadius = this.player.size / 2 + this.player.size / 24;
+        const cursorFigure = new Sphere(cursorCenter, cursorRadius);
+        let lift = 0;
+
+        for (const object of this.game.objects) {
+            if (object instanceof Block) {
+                const figure = object.figure;
+                if (figure instanceof RectangularPrism) {
+                    lift = Math.max(
+                        lift,
+                        new Sphere2RectPrism(cursorFigure, figure).resolveOverlapUpDistance(),
+                    );
+                }
+            } else if (object instanceof SlopeEntity) {
+                const figure = object.figure;
+                if (figure instanceof SlopeFigure) {
+                    lift = Math.max(
+                        lift,
+                        new Sphere2Slope(cursorFigure, figure).resolveOverlapUpDistance(),
+                    );
+                }
+            }
+            if (lift >= Cursor.MAX_LIFT) {
+                lift = Cursor.MAX_LIFT;
+                break;
+            }
+        }
+
+        this.mesh.position = toVector3(localPosition, lift);
     }
     public moveFor(dir: Vector2, deltaSeconds: number){
         if(dir.lengthSquared() === 0) return;

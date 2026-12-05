@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Vector3 } from "../../src/vendor/babylon";
 import { Cube, Sphere } from "../../src/physics/figure";
+import { Sphere2RectPrism } from "../../src/physics/figureImpl/sphere2RectPrism";
 
 const delta = Math.pow(2, -40); // float64 の誤差で消えない程度の差分
 
@@ -90,5 +91,34 @@ describe("Figure.space", () => {
             expect(availableDistance).toBe(Infinity);
             moving.center.x += step;
         }
+    });
+});
+
+describe("Sphere2RectPrism.resolveOverlapUpDistance", () => {
+    it("球が立方体の中で重なっている場合に、上面を越える距離を返す", () => {
+        const sphere = new Sphere(new Vector3(0, 0, 0), 1);
+        const cube = new Cube(new Vector3(0, 0, 0), 2);
+        const impl = new Sphere2RectPrism(sphere, cube);
+
+        const distance = impl.resolveOverlapUpDistance();
+
+        expect(distance).toBeCloseTo(2, 5);
+        expect(new Sphere(sphere.center.add(new Vector3(0, 0, distance)), sphere.radius)
+            .intersects(cube)).toBe(false);
+    });
+
+    it("球が立方体の角付近で重なる場合に、水平距離を考慮した距離を返す", () => {
+        const sphere = new Sphere(new Vector3(1.5, 0, 0), 1);
+        const cube = new Cube(new Vector3(0, 0, 0), 2);
+        const impl = new Sphere2RectPrism(sphere, cube);
+
+        expect(impl.resolveOverlapUpDistance()).toBeCloseTo(1 + Math.sqrt(0.75), 5);
+    });
+
+    it("球と立方体が重なっていない場合は0を返す", () => {
+        const sphere = new Sphere(new Vector3(3, 0, 0), 1);
+        const cube = new Cube(new Vector3(0, 0, 0), 2);
+
+        expect(new Sphere2RectPrism(sphere, cube).resolveOverlapUpDistance()).toBe(0);
     });
 });

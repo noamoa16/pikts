@@ -50,7 +50,7 @@ export class Player extends Entity {
         new Nose(this.scene, this);
 
         // カーソル
-        this.cursor = new Cursor(this.scene, this);
+        this.cursor = new Cursor(this.scene, this.game, this);
 
         // 笛
         this.whistle = new Whistle(this.game, this, this.cursor);

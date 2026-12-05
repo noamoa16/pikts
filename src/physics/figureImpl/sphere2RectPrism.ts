@@ -32,6 +32,24 @@ export class Sphere2RectPrism implements IFigureImpl {
             (this.sphere.radius - Number.EPSILON) *
             (this.sphere.radius - Number.EPSILON);
     }
+
+    /** 重複を解消するためにどれだけ上に動けばいいか */
+    public resolveOverlapUpDistance(): number {
+        if (!this.intersects()) return 0;
+
+        const center = this.sphere.center.subtract(this.rectPrism.center);
+        const edgeLengths = this.rectPrism.edgeLengths;
+        const dx = Math.max(Math.abs(center.x) - edgeLengths.x / 2, 0);
+        const dy = Math.max(Math.abs(center.y) - edgeLengths.y / 2, 0);
+        const radiusSq = this.sphere.radius * this.sphere.radius;
+        const horizontalDistanceSq = dx * dx + dy * dy;
+        const verticalRadius = Math.sqrt(Math.max(0, radiusSq - horizontalDistanceSq));
+        const top = this.rectPrism.center.z + edgeLengths.z / 2;
+
+        // Tangency is treated as non-intersecting, so add a small tolerance.
+        return Math.max(0, top + verticalRadius - this.sphere.center.z + 1e-6);
+    }
+
     public space(_dir: Vector3): number{
         // 既に衝突している
         if(this.intersects()) return 0;
