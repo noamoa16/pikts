@@ -32,6 +32,9 @@ export abstract class Onion extends Entity {
     public get minionColor(){ return (this.constructor as typeof Onion)._MINION_COLOR; }
 
     public get absorbingStartPoint() { return this.groundingPosition.clone(); }
+    public get basePosition() {
+        return this.groundingPosition.add(new Vector3(0, 0, this.size * 3 / 16));
+    }
     public get absorbingEndPoint() {
         return this.groundingPosition.add(new Vector3(0, 0, this.size * 3 / 4));
     }

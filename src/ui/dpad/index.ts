@@ -164,9 +164,9 @@ export class Dpad {
         this.container.style.setProperty("--dpad-offset", `${offset}px`);
     }
 
-    public setHoldPrompt(pick: boolean): void {
+    public setHoldPrompt(pick: boolean, withdraw = false): void {
         if (this.holdDescription) {
-            this.holdDescription.textContent = pick ? "(pick)" : "(hold)";
+            this.holdDescription.textContent = withdraw ? "(withdraw)" : pick ? "(pick)" : "(hold)";
         }
     }
 

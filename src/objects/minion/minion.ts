@@ -319,6 +319,12 @@ export abstract class Minion extends Entity {
         this.appearance.update(this.minionColor, this.state);
     }
 
+    /** Onion から花の状態で出現させる。 */
+    public becomeFlower(): void {
+        this.appearance.becomeFlower();
+        this.speed = Minion.FLOWER_MOVE_SPEED;
+    }
+
     /** Whether the most recent thrown update ended in a downward landing on an Enemy's top. */
     public wasThrownOntoTopOf(enemy: Enemy): boolean {
         return this.throwLanding.wasThrownOntoTopOf(enemy, this.size);

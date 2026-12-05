@@ -12,6 +12,7 @@ import { MinionState } from "../objects/minion/state";
 import { RedMinion, YellowMinion, BlueMinion } from "../objects/minion/minions";
 import { Player } from "../objects/player/player";
 import { Dpad } from "../ui/dpad";
+import { OnionWithdrawal } from "./onionWithdrawal";
 
 const DISBAND_COLOR_TARGET_BASE_DISTANCE = 0.6;
 const DISBAND_COLOR_TARGET_DISTANCE_PER_DOUBLING = 0.2;
@@ -21,12 +22,14 @@ const DISBAND_COLOR_TARGET_MAX_DISTANCE = 1.8;
 /** ゲーム共通のキーボード・D-pad入力とアクションを管理する。 */
 export class GameInput {
     private readonly dpad: Dpad;
+    private readonly onionWithdrawal: OnionWithdrawal;
 
     constructor(
         private readonly game: Game,
         private readonly player: Player,
         engine: Engine,
     ) {
+        this.onionWithdrawal = new OnionWithdrawal(game, player);
         this.dpad = new Dpad(
             engine,
             (action, pressed) => this.handleAction(action, pressed),
@@ -47,7 +50,8 @@ export class GameInput {
         const onResize = () => this.dpad.adjustLayout();
         window.addEventListener("resize", onResize);
         game.scene.onBeforeRenderObservable.add(() => {
-            this.dpad.setHoldPrompt(player.hasNearbyBuriedMinion());
+            const nearOnion = this.onionWithdrawal.hasNearbyOnion();
+            this.dpad.setHoldPrompt(player.hasNearbyBuriedMinion(), nearOnion);
             this.dpad.setWhistlePrompt(player.hasHoldingMinion);
         });
         game.scene.onDisposeObservable.add(() => {
@@ -57,6 +61,7 @@ export class GameInput {
     }
 
     private handleAction(action: Action, pressed: boolean): void {
+        if (this.onionWithdrawal.handleAction(action, pressed)) return;
         if (isMoveAction(action)) {
             this.player.setVirtualInput(action, pressed);
             return;
@@ -80,8 +85,11 @@ export class GameInput {
                 if (pressed) this.disbandFollowingMinions();
                 break;
             case "hold":
-                if (pressed) this.player.handleHoldPressed();
-                else this.player.handleHoldReleased();
+                if (pressed) {
+                    if (!this.onionWithdrawal.open()) this.player.handleHoldPressed();
+                } else {
+                    this.player.handleHoldReleased();
+                }
                 break;
             default:
                 break;

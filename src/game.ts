@@ -15,8 +15,18 @@ import { Effect } from "./effects/effect";
 import { AudioManager } from "./audio/audioManager";
 import { GameInput } from "./game/input";
 import { PlayerDebugOverlay } from "./ui/debug/playerDebugOverlay";
+import { MinionColor } from "./objects/minion/color";
+import { PlantState } from "./objects/minion/appearance/plant";
 
 export class Game {
+    /** Onion 内に待機している Minion 数（色・PlantState 別）。 */
+    public readonly onionMinionCounts = new Map<MinionColor, Record<PlantState, number>>(
+        Minion.COLOR_ORDER.map(color => [color, {
+            [PlantState.leaf]: 0,
+            [PlantState.flower]: 0,
+        }]),
+    );
+    public paused = false;
     public readonly isDevelopment = import.meta.env.DEV;
     /** 開発時のゲーム速度切替 */
     public debugGameSpeed2x = false;
@@ -180,6 +190,7 @@ export class Game {
     }
 
     public update(): void {
+        if (this.paused) return;
         const deltaSeconds = 1 / Game.TARGET_FPS;
         this.frame++;
         for (let i = this.frameWaiters.length - 1; i >= 0; i--) {
