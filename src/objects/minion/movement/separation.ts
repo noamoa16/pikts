@@ -118,7 +118,8 @@ export function separateFromOverlappingMinions(
 function isAvoidanceTarget(minion: Minion, object: Entity): boolean {
     if (object === minion) return false;
     if (object instanceof Minion) {
-        return [MinionState.following, MinionState.free].includes(object.state);
+        return !object.isMovementLocked
+            && [MinionState.following, MinionState.free].includes(object.state);
     }
     return object instanceof Player;
 }
@@ -126,6 +127,7 @@ function isAvoidanceTarget(minion: Minion, object: Entity): boolean {
 function getOverlappingMinions(minion: Minion, entities: readonly Entity[]): Minion[] {
     return entities.filter((object): object is Minion => {
         if (object === minion || !(object instanceof Minion)) return false;
+        if (object.isMovementLocked) return false;
         if (![MinionState.following, MinionState.free].includes(object.state)) return false;
         return minion.figure.intersects(object.figure);
     });

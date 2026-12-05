@@ -1,6 +1,4 @@
 - プロンプト：
-  - 青以外のMinionが溺れる処理ってどこにありますか？FIRE_RESISTANTのように、溺れ耐性のboolean定数をMinionクラスでfalseとして定義し、BlueMinion側でtrueにoverrideするようにしてください。
-  - Nectarに触れてMinionのPlantがleafからflowerに変わる処理がありますが、変わる瞬間から0.5秒間は移動ができないようにしてください。
   - Minion の Plant の状態について、状態によってMinionの移動速度・運搬速度を変えるようにしてください。
     - 移動速度は現在は3ですが、leaf: 3, flower: 5 にして。これらは定数として定義して後から変更しやすくすること。
     - 運搬速度は、Carriable.calcCarryingSpeed において、leafは現在と同じ、flowerは速度として2Minions分を持つようにしてください。

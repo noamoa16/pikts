@@ -44,6 +44,7 @@ export abstract class Minion extends Entity {
     public static readonly FREE_SEARCH_DISTANCE = 0.75;
     public static readonly FREE_PICKUP_DISTANCE = 0.5;
     public static readonly FOLLOW_ENEMY_AVOIDANCE_DISTANCE = 0.75;
+    private static readonly FLOWER_TRANSITION_MOVEMENT_LOCK_SECONDS = 0.5;
 
     protected static readonly _ATTACK_POWER: number = 1.0;
     private get attackPower(): number { return (this.constructor as typeof Minion)._ATTACK_POWER; }
@@ -58,6 +59,9 @@ export abstract class Minion extends Entity {
     private drowningWhistleTarget: Vector3 | null = null;
     private drowningRotationBase: { x: number; y: number } | null = null;
     public get state(): MinionState { return this.currentState; }
+    public get isMovementLocked(): boolean {
+        return this.flowerTransitionMovementLockRemainingSeconds > 0;
+    }
     public set state(state: MinionState) {
         const previousState = this.currentState;
         if (previousState !== MinionState.thrown && state === MinionState.thrown) {
@@ -91,6 +95,7 @@ export abstract class Minion extends Entity {
     public carried: Carriable | null = null;
     public attackTarget: Enemy | null = null;
     private attackElapsedSeconds = 0;
+    private flowerTransitionMovementLockRemainingSeconds = 0;
     private readonly throwLanding = new MinionThrowLanding();
     private disbandTarget: Vector3 | null = null;
     private disbandRemainingSeconds = 0;
@@ -169,6 +174,7 @@ export abstract class Minion extends Entity {
 
         if (this.state === MinionState.eaten) {
             this.updateColor();
+            this.updateFlowerTransitionMovementLock(deltaSeconds);
             return;
         }
 
@@ -177,6 +183,7 @@ export abstract class Minion extends Entity {
                 this.updateSeed(deltaSeconds);
             }
             this.updateColor();
+            this.updateFlowerTransitionMovementLock(deltaSeconds);
             return;
         }
 
@@ -208,6 +215,14 @@ export abstract class Minion extends Entity {
         }
 
         this.updateColor();
+        this.updateFlowerTransitionMovementLock(deltaSeconds);
+    }
+
+    private updateFlowerTransitionMovementLock(deltaSeconds: number): void {
+        this.flowerTransitionMovementLockRemainingSeconds = Math.max(
+            0,
+            this.flowerTransitionMovementLockRemainingSeconds - deltaSeconds,
+        );
     }
 
     /** 炎に触れたとき、耐性がなければ燃焼状態にする */
@@ -347,6 +362,10 @@ export abstract class Minion extends Entity {
         dir: Vector3,
         options: { ignoredEntities?: readonly Entity[]; strict?: boolean } = {}
     ): Vector3 {
+        if (this.flowerTransitionMovementLockRemainingSeconds > 0) {
+            return Vector3.Zero();
+        }
+
         // 投げ状態のときはスロープに触れたときに移動を止めるようにする
         const actual = super.moveFor(dir, {
             ...options,
@@ -375,6 +394,9 @@ export abstract class Minion extends Entity {
     override onCollisionEnter(entity: Entity): void {
         if (entity instanceof Nectar) {
             this.appearance.becomeFlower();
+            this.flowerTransitionMovementLockRemainingSeconds =
+                Minion.FLOWER_TRANSITION_MOVEMENT_LOCK_SECONDS;
+            this.velocity = Vector3.Zero();
             entity.consume();
             return;
         }
@@ -464,6 +486,10 @@ export abstract class Minion extends Entity {
     }
 
     protected override isBlockedBy(entity: Entity): boolean {
+        // 花への変化中のMinionは、他のMinionの移動を遮らない
+        if (entity instanceof Minion && entity.isMovementLocked) {
+            return false;
+        }
         // 運搬中は他の運搬物、Minion、Playerを通り抜ける
         if(
             this.state === MinionState.carrying
