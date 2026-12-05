@@ -30,9 +30,10 @@ export { MinionState } from "./state";
 
 export abstract class Minion extends Entity {
 
-    // 炎
+    // 属性
     public static readonly FIRE_RESISTANT: boolean = false;
     public static readonly BURNING_DURATION_SECONDS = 2;
+    public static readonly DROWN_RESISTANT: boolean = false;
     public static readonly DROWNING_DURATION_SECONDS = Minion.BURNING_DURATION_SECONDS;
 
     public static readonly COLOR_ORDER: readonly MinionColor[] = [
@@ -221,9 +222,9 @@ export abstract class Minion extends Entity {
         this.velocity = Vector3.Zero();
     }
 
-    /** 水に触れたとき、Blue 以外を溺れている状態にする */
+    /** 水に触れたとき、溺れ耐性がなければ溺れている状態にする */
     public becomeDrowning(): void {
-        if (this.minionColor === MinionColor.blue || this.state === MinionState.eaten) return;
+        if (this.drownResistant || this.state === MinionState.eaten) return;
         this.carried?.removeCarrier(this);
         this.follower = null;
         this.carried = null;
@@ -266,6 +267,10 @@ export abstract class Minion extends Entity {
 
     public get fireResistant(): boolean {
         return (this.constructor as typeof Minion).FIRE_RESISTANT;
+    }
+
+    public get drownResistant(): boolean {
+        return (this.constructor as typeof Minion).DROWN_RESISTANT;
     }
 
     /** 燃焼中は歩き回り、一定時間経過後に死亡 */
