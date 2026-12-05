@@ -1,9 +1,41 @@
 - プロンプト：
+  - 青以外のMinionが溺れる処理ってどこにありますか？FIRE_RESISTANTのように、溺れ耐性のboolean定数をMinionクラスでfalseとして定義し、BlueMinion側でtrueにoverrideするようにしてください。
+  - Nectarに触れてMinionのPlantがleafからflowerに変わる処理がありますが、変わる瞬間から0.5秒間は移動ができないようにしてください。
   - Minion の Plant の状態について、状態によってMinionの移動速度・運搬速度を変えるようにしてください。
-    - ?
-- Onion からの Minion 引き出し処理
-- 自分より高い位置にカーソルを向けた際にカーソルも上げる
+    - 移動速度は現在は3ですが、leaf: 3, flower: 5 にして。これらは定数として定義して後から変更しやすくすること。
+    - 運搬速度は、Carriable.calcCarryingSpeed において、leafは現在と同じ、flowerは速度として2Minions分を持つようにしてください。
+      - baseSpeed = 0.5 * ((leaf数 + 2 * flower数 - minCarriers + 1) / maxCarriers + 1) = 0.5 * ((carryingSpeed合計 - minCarriers + 1) / maxCarriers + 1) になるはず
+    - carryingSpeed はMinionクラスに定数定義し、後から変更できるようにすること。
+      - leaf: 1, flower: 2になるはず
+  - Block(game, new Vector3(3, 1, 0)) などにカーソルを向けた際に、カーソルがBlock内に埋まってしまって見えなくなる問題があります。カーソルが埋まっていそうならカーソルのz座標を、プレイヤーのz座標から最大で1まで上げるようにしたいです。実装案を挙げてください。
+  - Onionの真下 (xy平面上での距離が0.5以下) で投げに相当する操作を行ったときに、「引き出し」処理を行うようにしてください。
+    - 「引き出し」は「投げ」や「引っこ抜き」よりも優先します。dpadのラベルも適切なものに変更してください。
+    - 「引き出し」処理中はゲームの処理が止まります (update関数を呼ばないようにすれば良さそう？)。EscapeまたはEnterを押したら再開します。
+    - 「引き出し」処理中は、画面に2つのテキストボックス(T1, T2)と「W」と書かれたラベル(dpadのWと同じ見た目)と「S」(dpadのSと同じ見た目)と書かれたラベルがある。
+      - 高さ方向だと、上から順に (T1), (W, S), (T2)
+      - 横方向だと、T1とT2は中央、左から順に W, S
+      - テキストボックスの背景色はOnionの色に一致する。
+      - T1, T2 は編集不可で、数値が入る
+        - 色ごとのT1の初期値はGameの変数で持つようにする。最初の全ての色が0ずつである。Onion内に待機しているMinionを表すものである。適切な変数名にすること。
+          - PlantStateごとに数を保存すること。
+        - 最初は、T2はRedOnionに対する引き出しであればFollowingなRedMinionの数であり、{Blue,Yellow}の場合も対応する色のFollowingなMinionの数である。(この数をMとする)
+        - T1, T2の表示されている数値をN1, N2とする。つまり、N1=Onion内に待機しているその色のMinion数, N2=Mで初期化される。
+      - Wキーを押すかWボタンを押すと、T2の数値が0より大きければ、T1の数値が1増えT2の数値が1減る
+      - Sキーを押すかWボタンを押すと、T1の数値が0より大きければ、T1の数値が1減りT2の数値が1増える
+      - Escapeを押した場合は何も起こらずに引き出し処理を終了する
+      - Enterを押した場合は、
+        - N2 > M であれば、N2-M 匹のその色のMinionがOnionのbaseの位置に出現し、Onion内に待機しているその色のMinionが N2-M 減少する。
+          - PlantStateも考慮し、Flowerを優先的に出現させること。
+        - N2 < M であれば、M-N2 匹のFollowingなMinionがGameから消え(soulは出現しない)、Onion内に待機しているその色のMinionが M-N2 増加する。
+          - PlantStateも考慮して変数に保存するようにし、XY平面上の距離でOnionに近いMinionを優先的に選ぶようにする。
+  - Game Speed 2xの上に、「WhistleでMinionを引っこ抜ける」機能を追加して
+    - ON/OFFの2状態がある
+    - ONのとき、WhistleでFree MinionをFollowingにするかのように、Whistleで呼ばれたburiedなMinionに対してbecomePickedFromBuriedが実行されるようになります。
+  - MinionRotation.updateThrown について、Minionを斜め (xy方向の投げ速度をそれぞれv.x, v.yとして、min(|v.x|, |v.y|) が0に近い値ではない) に投げた際に、回転がおかしくなります。min(|v.x|, |v.y|) が0に近いときは問題ないです。修正して。(v.x, v.y) と 回転の軸が直交するように回転するべきです。
 - サウンドの追加
+- 全部 Flower にするデバッグ用機能
+- Flower の見た目作成
+- Minion の投げ回転修正
 - update系の処理をGameに集約する
 - 衝突判定の高速化
   - 距離が近い場合にのみ衝突判定

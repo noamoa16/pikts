@@ -29,9 +29,12 @@ import { Nectar } from "../nectar";
 export { MinionState } from "./state";
 
 export abstract class Minion extends Entity {
+
+    // 炎
     public static readonly FIRE_RESISTANT: boolean = false;
     public static readonly BURNING_DURATION_SECONDS = 2;
     public static readonly DROWNING_DURATION_SECONDS = Minion.BURNING_DURATION_SECONDS;
+
     public static readonly COLOR_ORDER: readonly MinionColor[] = [
         MinionColor.red,
         MinionColor.yellow,

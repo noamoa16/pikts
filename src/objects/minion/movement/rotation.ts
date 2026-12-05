@@ -14,13 +14,16 @@ export class MinionRotation {
         this.rotationBeforeThrow = null;
     }
 
-    /** Roll the minion as it moves horizontally while thrown. */
+    /** 投擲中に回転する */
     public updateThrown(rotation: Vector3, displacement: Vector3, size: number): void {
         const radius = size / 2;
         if (radius <= 0) return;
 
-        const rotationRate = 0.5;
+        const rotationRate = 0.015;
+        displacement.z = 0;
+        displacement = displacement.normalize()
         rotation.x -= displacement.y / radius * rotationRate;
         rotation.y += displacement.x / radius * rotationRate;
+        // displacement.{x,y} を π/2 回転している
     }
 }
