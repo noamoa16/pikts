@@ -73,7 +73,12 @@ export class GameInput {
         switch (action) {
             case "whistle":
                 if (pressed && this.player.hasHoldingMinion) this.player.trySwitchMinion();
-                this.player.whistle.active = pressed && !this.player.hasHoldingMinion;
+                const whistleActive = pressed && !this.player.hasHoldingMinion;
+                if (whistleActive && !this.player.whistle.active) {
+                    // 音が鳴り続けてしまうので要修正
+                    // this.game.playSoundEffect("whistle");
+                }
+                this.player.whistle.active = whistleActive;
                 break;
             case "rotate":
                 if (pressed) this.game.camera.startRotate(this.player.rotation.z);
@@ -85,7 +90,10 @@ export class GameInput {
                 if (pressed) this.game.camera.cycleZoom();
                 break;
             case "disband":
-                if (pressed) this.disbandFollowingMinions();
+                if (pressed) {
+                    this.disbandFollowingMinions();
+                    this.game.playSoundEffect("disband");
+                }
                 break;
             case "hold":
                 if (pressed) {

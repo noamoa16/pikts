@@ -185,6 +185,7 @@ export class Player extends Entity {
         if(!this.holdingMinion) return;
         this.holdingMinion.becomeThrown();
         this.holdingMinion = null;
+        this.game.playSoundEffect("minionThrow");
     }
 
     public setVirtualInput(action: PlayerAction, pressed: boolean): void {
