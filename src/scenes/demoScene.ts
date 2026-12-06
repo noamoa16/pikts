@@ -1,11 +1,8 @@
 import {
-    Color3,
-    Color4,
     type Engine,
     Scene,
     Vector3,
 } from "#vendor/babylon";
-import { createFillLight, createShadowMap, createSunLight } from "../rendering/light";
 import { Block } from "../objects/block";
 import { Player } from "../objects/player/player";
 import { GrassFloor } from "../objects/grassFloor";
@@ -43,15 +40,7 @@ import { Nectar } from "../objects/nectar";
 // let shadowGen: ShadowGenerator;
 
 export function createDemoScene(engine: Engine): Scene {
-    const game = new Game(new Scene(engine));
-    game.scene.collisionsEnabled = true; // 物体同士の衝突を有効化
-    game.scene.gravity = new Vector3(0, 0, -15);
-    game.scene.clearColor = new Color4(0.79, 0.9, 0.98, 1); // 背景色 (水色)
-    game.scene.ambientColor = new Color3(0.4, 0.4, 0.4); // 均一光 (白色)
-
-    createFillLight(game.scene);
-    const sunLight = createSunLight(game.scene);
-
+    const game = new Game(engine);
     const PLAY_AREA = 10;
     new GrassFloor(game, new Vector3(-PLAY_AREA, 0, 0), PLAY_AREA);
     new GrassFloor(game, new Vector3(0, 0, 0), PLAY_AREA);
@@ -60,7 +49,7 @@ export function createDemoScene(engine: Engine): Scene {
     new BoundaryWall(game, new Vector3(PLAY_AREA, 0, 0), PLAY_AREA, game.isDevelopment);
 
     // オブジェクト生成
-    const player = new Player(game, new Vector3(0, 0, 0));
+    new Player(game, new Vector3(0, 0, 0));
     new Block(game, new Vector3(3, 1, 0));
     new Slope(game, new Vector3(-2, -3, 0), 1, Dir4.Right);
     new Block(game, new Vector3(-0.5, -3, 0));
@@ -96,8 +85,7 @@ export function createDemoScene(engine: Engine): Scene {
     new YellowPellet20(game, new Vector3(-9, 3, 0));
     new BluePellet20(game, new Vector3(-11, 3, 0));
 
-    createShadowMap(sunLight, game.objects.map(o => o.mesh));
-    game.start({ player, engine });
+    game.start();
 
     return game.scene;
 }

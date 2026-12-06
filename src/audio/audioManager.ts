@@ -103,6 +103,7 @@ export class AudioManager {
         };
         const tryNextSource = (): void => {
             if (sourceIndex >= sources.length) {
+                console.warn(`音声ファイルを読み込めませんでした：${sources.join(", ")}`);
                 finish();
                 return;
             }

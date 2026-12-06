@@ -1,4 +1,4 @@
-import { Scene, type Engine } from "#vendor/babylon";
+import { Color3, Color4, Scene, type Engine, Vector3 } from "#vendor/babylon";
 import { FrameTimer } from "./core/frameTimer";
 import { buildGridMap } from "./core/gridMapBuilder";
 import { Entity } from "./objects/entity";
@@ -17,6 +17,7 @@ import { GameInput } from "./game/input";
 import { PlayerDebugOverlay } from "./ui/debug/playerDebugOverlay";
 import { MinionColor } from "./objects/minion/color";
 import { PlantState } from "./objects/minion/appearance/plant";
+import { createFillLight, createShadowMap, createSunLight } from "./rendering/light";
 
 export class Game {
     /** Onion 内に待機している Minion 数（色・PlantState 別）。 */
@@ -79,7 +80,10 @@ export class Game {
         return this.waitFrames(seconds * Game.TARGET_FPS);
     }
 
-    constructor(public readonly scene: Scene){
+    public readonly scene: Scene;
+
+    constructor(public readonly engine: Engine){
+        this.scene = new Scene(engine);
         this.camera = new MainCamera(this.scene);
         const canvas = this.scene.getEngine().getRenderingCanvas();
         this.gameHudDisplay = new GameHudDisplay(this, canvas);
@@ -109,22 +113,28 @@ export class Game {
 
     /** ゲームを開始し、フレーム更新と任意のシーンイベント処理を登録する。 */
     public start(options: {
-        player?: Player;
-        engine?: Engine;
         onBeforeRender?: () => void;
         onDispose?: () => void;
     } = {}): void {
         if (this.started) return;
 
-        const { player, engine, onBeforeRender, onDispose } = options;
-        if (player && !engine) {
-            throw new Error("Game.start requires an engine when a player is provided.");
-        }
+        const { onBeforeRender, onDispose } = options;
+        const player = this.objects.find((object): object is Player => object instanceof Player);
         this.started = true;
+
+        this.scene.collisionsEnabled = true; // 物体同士の衝突を有効化
+        this.scene.gravity = new Vector3(0, 0, -15);
+        this.scene.clearColor = new Color4(0.79, 0.9, 0.98, 1); // 背景色 (水色)
+        this.scene.ambientColor = new Color3(0.4, 0.4, 0.4); // 均一光 (白色)
+
+        createFillLight(this.scene);
+        const sunLight = createSunLight(this.scene);
+        createShadowMap(sunLight, this.objects.map(object => object.mesh));
+
         const playerDebugOverlay = player
-            ? new PlayerDebugOverlay(this, player, this.isDevelopment ? engine! : null)
+            ? new PlayerDebugOverlay(this, player, this.isDevelopment ? this.engine : null)
             : null;
-        if (player) new GameInput(this, player, engine!);
+        if (player) new GameInput(this, player, this.engine);
 
         this.scene.onBeforeRenderObservable.add(() => {
             const frameCount = this.debugGameSpeed2x ? 2 : 1;
