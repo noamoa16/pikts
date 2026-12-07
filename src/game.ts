@@ -20,13 +20,15 @@ import { PlantState } from "./objects/minion/appearance/plant";
 import { createFillLight, createShadowMap, createSunLight } from "./rendering/light";
 
 export class Game {
-    /** Onion 内に待機している Minion 数（色・PlantState 別）。 */
+
+    /** Onion 内 Minion (色, PlantState 別) */
     public readonly onionMinionCounts = new Map<MinionColor, Record<PlantState, number>>(
         Minion.COLOR_ORDER.map(color => [color, {
             [PlantState.leaf]: 0,
             [PlantState.flower]: 0,
         }]),
     );
+
     public paused = false;
     public readonly isDevelopment = import.meta.env.DEV;
     /** 開発時のゲーム速度切替 */

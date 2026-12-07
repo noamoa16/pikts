@@ -58,9 +58,8 @@ export class Plant {
             scene,
         );
         leaf.parent = minion.mesh;
-        leaf.position = root.add(new Vector3(0, 0, scale * 1.5));
-        leaf.rotation.x = Math.PI / 2;
-        leaf.scaling = new Vector3(scale, scale * 0.125, scale * 0.5);
+        leaf.position = root.add(new Vector3(0, 0, scale * 2.75));
+        leaf.scaling = new Vector3(scale * 0.125, scale * 0.625, scale * 0.75);
         leaf.isPickable = false;
         leaf.checkCollisions = false;
         this.leafMaterial = this.createMaterial(
