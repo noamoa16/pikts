@@ -133,7 +133,7 @@ export class Dpad {
         } satisfies Partial<CSSStyleDeclaration>);
 
         this.whistlePullBuriedControl = new ToggleControl(
-            "Whistle pulls buried Minion",
+            "Buried Minion Pull",
             controls.onWhistlePullBuriedChange,
         );
         this.gameSpeedControl = new GameSpeedControl(controls.onGameSpeed2xChange);

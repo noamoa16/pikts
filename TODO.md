@@ -1,7 +1,4 @@
 - プロンプト：
-  - src/game/onionWithdrawal.ts ってgameディレクトリ以下に置いていますが、uiディレクトリまたはそのサブディレクトリ以下に置いた方がいいと思いませんか？
-  - src/game.ts ってgameディレクトリ以下に置いた方がいいと思いませんか？
-  - "Whistle pulls buried Minion" って長いので、短くしたいです。"Pulling whistle" とかはどうですか？
   - Game Speed 2x のデバッグ機能の下に、Gameに存在するMinion(ただしOnion内は除く)を全てFlowerにするデバッグ機能を追加してください。ボタン形式であり、押すと発火します。ラベル名などは適切に考えてください。
   - Game クラスに、Onion 内 Minion 数の初期値をセットする関数を追加し、demoSceneで Leaf を Red, Yellow, Blue で10ずつを初期値としてセットするようにしてください。
   - src/objects/minion/appearance/plant.ts の色について、思っていたよりも暗いです。Flower状態でも灰色になります。もう少し明るくできる？
