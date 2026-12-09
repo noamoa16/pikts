@@ -1,23 +1,23 @@
 import { Color3, Color4, Scene, type Engine, Vector3 } from "#vendor/babylon";
-import { FrameTimer } from "./core/frameTimer";
-import { buildGridMap } from "./core/gridMapBuilder";
-import { Entity } from "./objects/entity";
-import { Collision } from "./physics/collision";
-import { Minion, MinionState } from "./objects/minion/minion";
-import { Player } from "./objects/player/player";
-import { MainCamera } from "./rendering/camera";
-import type { Figure } from "./physics/figure";
-import type { GridMap } from "./core/gridPathfinding";
-import { Onion } from "./objects/onion/onion";
-import { EntityInspector } from "./ui/debug/entityInspector";
-import { GameHudDisplay } from "./ui/gameHudDisplay";
-import { Effect } from "./effects/effect";
-import { AudioManager } from "./audio/audioManager";
-import { GameInput } from "./game/input";
-import { PlayerDebugOverlay } from "./ui/debug/playerDebugOverlay";
-import { MinionColor } from "./objects/minion/color";
-import { PlantState } from "./objects/minion/appearance/plant";
-import { createFillLight, createShadowMap, createSunLight } from "./rendering/light";
+import { FrameTimer } from "../core/frameTimer";
+import { buildGridMap } from "../core/gridMapBuilder";
+import { Entity } from "../objects/entity";
+import { Collision } from "../physics/collision";
+import { Minion, MinionState } from "../objects/minion/minion";
+import { Player } from "../objects/player/player";
+import { MainCamera } from "../rendering/camera";
+import type { Figure } from "../physics/figure";
+import type { GridMap } from "../core/gridPathfinding";
+import { Onion } from "../objects/onion/onion";
+import { EntityInspector } from "../ui/debug/entityInspector";
+import { GameHudDisplay } from "../ui/gameHudDisplay";
+import { Effect } from "../effects/effect";
+import { AudioManager } from "../audio/audioManager";
+import { GameInput } from "./input";
+import { PlayerDebugOverlay } from "../ui/debug/playerDebugOverlay";
+import { MinionColor } from "../objects/minion/color";
+import { PlantState } from "../objects/minion/appearance/plant";
+import { createFillLight, createShadowMap, createSunLight } from "../rendering/light";
 
 export class Game {
 
