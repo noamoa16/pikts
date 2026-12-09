@@ -2,6 +2,7 @@ import {
     Color3,
     CreateCylinder,
     CreateSphere,
+    Mesh,
     Scene,
     StandardMaterial,
     Vector3,
@@ -16,6 +17,9 @@ export enum PlantState {
 
 /** Minion の頭頂部に付ける、当たり判定のない植物パーツ */
 export class Plant {
+    private readonly leaf: Mesh;
+    private readonly scale: number;
+    private readonly leafRoot: Vector3;
     private readonly leafMaterial: StandardMaterial;
     private readonly stemMaterial: StandardMaterial;
     private readonly veinMaterial: StandardMaterial;
@@ -29,6 +33,8 @@ export class Plant {
         // 指定形状の高さ 2 を Minion の直径に合わせて縮小する。
         const scale = minion.size / 2;
         const root = new Vector3(0, 0, minion.size / 2);
+        this.scale = scale;
+        this.leafRoot = root;
 
         const stem = CreateCylinder(
             `${minion.name}.plant.stem`,
@@ -51,23 +57,23 @@ export class Plant {
         );
         stem.material = this.stemMaterial;
 
-        // x-z 平面に広がる楕円形の葉を、球体を薄くして表現する。
-        const leaf = CreateSphere(
+        // 楕円形の葉を球体で表現し、Flower時は地面に沿って広がる形にする。
+        this.leaf = CreateSphere(
             `${minion.name}.plant.leaf`,
             { diameter: 2 },
             scene,
         );
-        leaf.parent = minion.mesh;
-        leaf.position = root.add(new Vector3(0, 0, scale * 2.75));
-        leaf.scaling = new Vector3(scale * 0.125, scale * 0.625, scale * 0.75);
-        leaf.isPickable = false;
-        leaf.checkCollisions = false;
+        this.leaf.parent = minion.mesh;
+        this.leaf.position = root.add(new Vector3(0, 0, scale * 2.75));
+        this.leaf.scaling = new Vector3(scale * 0.125, scale * 0.625, scale * 0.75);
+        this.leaf.isPickable = false;
+        this.leaf.checkCollisions = false;
         this.leafMaterial = this.createMaterial(
             scene,
             `${minion.name}.plant.leaf.material`,
             new Color3(0.2, 0.75, 0.2),
         );
-        leaf.material = this.leafMaterial;
+        this.leaf.material = this.leafMaterial;
 
         const glow = CreateSphere(
             `${minion.name}.plant.glow`,
@@ -128,9 +134,18 @@ export class Plant {
     }
 
     private updatePlantColors(): void {
+        const flowering = this.currentState === PlantState.flower;
+        this.leaf.scaling = flowering
+            ? new Vector3(this.scale * 0.9, this.scale * 0.9, this.scale * 0.2)
+            : new Vector3(this.scale * 0.125, this.scale * 0.625, this.scale * 0.75);
+        this.leaf.position = this.leafRoot.add(new Vector3(
+            0,
+            0,
+            this.scale * (flowering ? 2.2 : 2.75),
+        ));
         this.leafMaterial.diffuseColor = this.burning
             ? new Color3(1, 0, 0)
-            : this.currentState === PlantState.flower
+            : flowering
                 ? new Color3(1, 1, 1)
                 : new Color3(0.2, 0.75, 0.2);
         this.stemMaterial.diffuseColor = this.burning

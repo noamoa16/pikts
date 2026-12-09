@@ -1,5 +1,4 @@
 - プロンプト：
-  - src/objects/minion/appearance/plant.ts の色について、思っていたよりも暗いです。Flower状態でも灰色になります。もう少し明るくできる？
   - MinionのPlantについて、状態がFlowerのときのみ見た目を変えるようにしたいです。PelletPlantのFlowerをy軸周りに-π/2回転したような図形にしてください。
 - サウンドの追加
 - Onion の上部に花の見た目作成
