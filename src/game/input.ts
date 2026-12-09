@@ -12,7 +12,7 @@ import { MinionState } from "../objects/minion/state";
 import { RedMinion, YellowMinion, BlueMinion } from "../objects/minion/minions";
 import { Player } from "../objects/player/player";
 import { Dpad } from "../ui/dpad";
-import { OnionWithdrawal } from "./onionWithdrawal";
+import { OnionWithdrawal } from "../ui/onionWithdrawal";
 
 const DISBAND_COLOR_TARGET_BASE_DISTANCE = 0.6;
 const DISBAND_COLOR_TARGET_DISTANCE_PER_DOUBLING = 0.2;

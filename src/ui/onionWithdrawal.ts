@@ -8,7 +8,7 @@ import { PlantState } from "../objects/minion/appearance/plant";
 import { RedMinion, YellowMinion, BlueMinion } from "../objects/minion/minions";
 import { Onion } from "../objects/onion/onion";
 import { Player } from "../objects/player/player";
-import { OnionWithdrawDialog } from "../ui/onionWithdrawDialog";
+import { OnionWithdrawDialog } from "./onionWithdrawDialog";
 
 /** Onion 引き出し画面の入力、停止状態、Minion移動を管理する。 */
 export class OnionWithdrawal {
