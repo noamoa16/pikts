@@ -10,6 +10,8 @@ import {
 import { getGlowLayer } from "../../../rendering/glowLayer";
 import { Minion } from "../minion";
 
+const FLOWER_PETAL_COUNT = 8;
+
 export enum PlantState {
     leaf = "leaf",
     flower = "flower",
@@ -18,6 +20,7 @@ export enum PlantState {
 /** Minion の頭頂部に付ける、当たり判定のない植物パーツ */
 export class Plant {
     private readonly leaf: Mesh;
+    private readonly flowerRoot: Mesh;
     private readonly scale: number;
     private readonly leafRoot: Vector3;
     private readonly leafMaterial: StandardMaterial;
@@ -57,7 +60,7 @@ export class Plant {
         );
         stem.material = this.stemMaterial;
 
-        // 楕円形の葉を球体で表現し、Flower時は地面に沿って広がる形にする。
+        // 楕円形の葉を球体で表現する。
         this.leaf = CreateSphere(
             `${minion.name}.plant.leaf`,
             { diameter: 2 },
@@ -74,6 +77,40 @@ export class Plant {
             new Color3(0.2, 0.75, 0.2),
         );
         this.leaf.material = this.leafMaterial;
+
+        // 円柱の花弁を8枚並べる
+        this.flowerRoot = new Mesh(`${minion.name}.plant.flower`, scene);
+        this.flowerRoot.parent = minion.mesh;
+        this.flowerRoot.position = root.add(new Vector3(0, 0, scale * 2.2));
+        this.flowerRoot.rotation.x = -Math.PI / 2;
+        this.flowerRoot.setEnabled(false);
+        const flowerMaterial = this.createMaterial(
+            scene,
+            `${minion.name}.plant.flower.material`,
+            Color3.White(),
+        );
+        const petalSpread = scale * 0.8;
+        const petalHeight = scale * 0.5;
+        const petalRadius = scale * 1.2 * Math.sin(Math.PI / FLOWER_PETAL_COUNT);
+        const theta = 2 * Math.PI / FLOWER_PETAL_COUNT;
+        for (let k = 0; k < FLOWER_PETAL_COUNT; k++) {
+            const angle = k * theta;
+            const petal = CreateCylinder(
+                `${minion.name}.plant.flower.petal.${k}`,
+                { height: petalHeight, diameter: petalRadius * 2 },
+                scene,
+            );
+            petal.parent = this.flowerRoot;
+            petal.position = new Vector3(
+                petalSpread * Math.cos(angle),
+                0,
+                petalSpread * Math.sin(angle),
+            );
+            petal.rotation.x = -Math.PI / 2;
+            petal.material = flowerMaterial;
+            petal.isPickable = false;
+            petal.checkCollisions = false;
+        }
 
         const glow = CreateSphere(
             `${minion.name}.plant.glow`,
@@ -136,13 +173,14 @@ export class Plant {
     private updatePlantColors(): void {
         const flowering = this.currentState === PlantState.flower;
         this.leaf.scaling = flowering
-            ? new Vector3(this.scale * 0.9, this.scale * 0.9, this.scale * 0.2)
+            ? new Vector3(this.scale * 0.2, this.scale * 0.2, this.scale * 0.2)
             : new Vector3(this.scale * 0.125, this.scale * 0.625, this.scale * 0.75);
         this.leaf.position = this.leafRoot.add(new Vector3(
             0,
             0,
             this.scale * (flowering ? 2.2 : 2.75),
         ));
+        this.flowerRoot.setEnabled(flowering);
         this.leafMaterial.diffuseColor = this.burning
             ? new Color3(1, 0, 0)
             : flowering

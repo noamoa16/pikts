@@ -1,8 +1,7 @@
-- プロンプト：
-  - MinionのPlantについて、状態がFlowerのときのみ見た目を変えるようにしたいです。PelletPlantのFlowerをy軸周りに-π/2回転したような図形にしてください。
 - サウンドの追加
 - Onion の上部に花の見た目作成
-- Carriableに途中でMinionが追加されても色が変わらないようにする
+- Carriableに途中でMinionが追加されても運搬先の色が変わらないようにする
+- Following時にFlowerがLeafをどかして歩くようにする
 - 衝突判定の高速化
   - 距離が近い場合にのみ衝突判定
   - n(n-1)/2 回の比較を避ける
