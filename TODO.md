@@ -1,10 +1,9 @@
 - プロンプト：
-  - Game Speed 2x のデバッグ機能の下に、Gameに存在するMinion(ただしOnion内は除く)を全てFlowerにするデバッグ機能を追加してください。ボタン形式であり、押すと発火します。ラベル名などは適切に考えてください。
-  - Game クラスに、Onion 内 Minion 数の初期値をセットする関数を追加し、demoSceneで Leaf を Red, Yellow, Blue で10ずつを初期値としてセットするようにしてください。
   - src/objects/minion/appearance/plant.ts の色について、思っていたよりも暗いです。Flower状態でも灰色になります。もう少し明るくできる？
   - MinionのPlantについて、状態がFlowerのときのみ見た目を変えるようにしたいです。PelletPlantのFlowerをy軸周りに-π/2回転したような図形にしてください。
 - サウンドの追加
 - Onion の上部に花の見た目作成
+- Carriableに途中でMinionが追加されても色が変わらないようにする
 - 衝突判定の高速化
   - 距離が近い場合にのみ衝突判定
   - n(n-1)/2 回の比較を避ける

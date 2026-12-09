@@ -36,6 +36,8 @@ import { Kochappy } from "../objects/enemy/kochappy";
 import { Flame } from "../objects/flame";
 import { Water } from "../objects/water";
 import { Nectar } from "../objects/nectar";
+import { MinionColor } from "../objects/minion/color";
+import { PlantState } from "../objects/minion/appearance/plant";
 
 // let shadowGen: ShadowGenerator;
 
@@ -60,6 +62,9 @@ export function createDemoScene(engine: Engine): Scene {
     new RedOnion(game, new Vector3(-3, 3, 0));
     new YellowOnion(game, new Vector3(-1, 3, 0));
     new BlueOnion(game, new Vector3(1, 3, 0));
+    for (const color of [MinionColor.red, MinionColor.yellow, MinionColor.blue]) {
+        game.setInitialOnionMinionCount(color, PlantState.leaf, 10);
+    }
     new RedPellet5(game, new Vector3(-3, 1, 0));
     new YellowPellet1(game, new Vector3(3, 1, 1));
     new YellowPellet5(game, new Vector3(1, -2, 0));

@@ -29,6 +29,17 @@ export class Game {
         }]),
     );
 
+    /** Onion 内 Minion 数の初期値を設定する。 */
+    public setInitialOnionMinionCount(
+        color: MinionColor,
+        plantState: PlantState,
+        count: number,
+    ): void {
+        const counts = this.onionMinionCounts.get(color);
+        if (!counts) throw new Error(`Unknown minion color: ${color}`);
+        counts[plantState] = count;
+    }
+
     public paused = false;
     public readonly isDevelopment = import.meta.env.DEV;
     /** 開発時のゲーム速度切替 */
