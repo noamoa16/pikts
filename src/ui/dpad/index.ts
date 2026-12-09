@@ -9,6 +9,7 @@ import { DpadButton } from "./button";
 type OnPressed = (action: Action, pressed: boolean) => void;
 type DebugControls = {
     onGameSpeed2xChange: (enabled: boolean) => void;
+    onMakeAllMinionsFlowers: () => void;
     onWhistlePullBuriedChange: (enabled: boolean) => void;
     onAddMinions: () => void;
 };
@@ -22,6 +23,7 @@ export class Dpad {
     private holdDescription: HTMLSpanElement | null = null;
     private whistleDescription: HTMLSpanElement | null = null;
     private gameSpeedControl: GameSpeedControl | null = null;
+    private makeAllMinionsFlowersButton: HTMLButtonElement | null = null;
     private whistlePullBuriedControl: ToggleControl | null = null;
     private recordingControl: RecordingControl | null = null;
 
@@ -137,13 +139,38 @@ export class Dpad {
             controls.onWhistlePullBuriedChange,
         );
         this.gameSpeedControl = new GameSpeedControl(controls.onGameSpeed2xChange);
+        this.makeAllMinionsFlowersButton = this.createDebugActionButton(
+            "Make All Minions Flowers",
+            controls.onMakeAllMinionsFlowers,
+        );
         this.recordingControl = new RecordingControl(canvas, drawRecordingOverlay);
         panel.append(
             this.whistlePullBuriedControl.element,
             this.gameSpeedControl.element,
+            this.makeAllMinionsFlowersButton,
             this.recordingControl.element,
         );
         return panel;
+    }
+
+    private createDebugActionButton(label: string, onClick: () => void): HTMLButtonElement {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label;
+        button.setAttribute("aria-label", label);
+        Object.assign(button.style, {
+            padding: "7px 9px",
+            border: "2px solid #111",
+            borderRadius: "4px",
+            background: "rgba(238, 246, 255, 0.96)",
+            color: "#111",
+            font: "inherit",
+            textAlign: "left",
+            cursor: "pointer",
+            touchAction: "manipulation",
+        } satisfies Partial<CSSStyleDeclaration>);
+        button.addEventListener("click", onClick);
+        return button;
     }
 
     public setKeyboardPressed(action: Action, pressed: boolean): void {
@@ -189,6 +216,7 @@ export class Dpad {
 
     public remove(): void {
         this.gameSpeedControl?.dispose();
+        this.makeAllMinionsFlowersButton?.remove();
         this.whistlePullBuriedControl?.dispose();
         this.recordingControl?.dispose();
         this.container.remove();

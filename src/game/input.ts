@@ -34,6 +34,7 @@ export class GameInput {
             engine,
             (action, pressed) => this.handleAction(action, pressed),
             game.isDevelopment ? {
+                onMakeAllMinionsFlowers: () => this.makeAllMinionsFlowers(),
                 onGameSpeed2xChange: enabled => {
                     game.debugGameSpeed2x = enabled;
                 },
@@ -163,6 +164,12 @@ export class GameInput {
         for (let i = 0; i < 5; i++) new RedMinion(this.game, spawnPosition.clone());
         for (let i = 0; i < 5; i++) new YellowMinion(this.game, spawnPosition.clone());
         for (let i = 0; i < 5; i++) new BlueMinion(this.game, spawnPosition.clone());
+    }
+
+    private makeAllMinionsFlowers(): void {
+        for (const object of this.game.objects) {
+            if (object instanceof Minion) object.becomeFlower();
+        }
     }
 }
 
