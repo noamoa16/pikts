@@ -73,7 +73,7 @@ export abstract class Onion extends Entity {
         getGlowLayer(this.scene).addIncludedOnlyMesh(groundCircle);
 
         // 球体作成
-        new Base(this.scene, this, this.baseColor);
+        this.base = new Base(this.scene, this, this.baseColor);
 
         // 足作成
         for(let i = 0; i < 3; i++){
@@ -82,6 +82,7 @@ export abstract class Onion extends Entity {
     }
 
     override update(deltaSeconds: number): void {
+        this.base.update(deltaSeconds, this.spawningSeedMinions);
         if(this.jumpTime === null) return;
 
         this.jumpTime += deltaSeconds;
@@ -107,4 +108,10 @@ export abstract class Onion extends Entity {
     }
 
     public get partsMesh(): Mesh { return this.parts; }
+
+    private readonly base: Base;
+    private spawningSeedMinions = false;
+
+    public beginSeedMinionSpawn(): void { this.spawningSeedMinions = true; }
+    public endSeedMinionSpawn(): void { this.spawningSeedMinions = false; }
 }

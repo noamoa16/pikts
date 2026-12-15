@@ -71,22 +71,27 @@ export class CarriableAbsorption {
         const onion = this.onion;
         if(!onion) return;
 
-        await this.game.waitSeconds(1);
+        onion.beginSeedMinionSpawn();
+        try {
+            await this.game.waitSeconds(1);
 
-        const startPoint = onion.absorbingStartPoint;
-        const endPoint = onion.absorbingEndPoint;
-        const radius = onion.size / 2;
-        for(let i = 0; i < this.nutrition; i++){
-            const minion = new SeedMinion(
-                this.game,
-                endPoint,
-                onion.minionColor,
-            );
-            minion.becomeSeed(startPoint, endPoint, radius);
+            const startPoint = onion.absorbingStartPoint;
+            const endPoint = onion.absorbingEndPoint;
+            const radius = onion.size / 2;
+            for(let i = 0; i < this.nutrition; i++){
+                const minion = new SeedMinion(
+                    this.game,
+                    endPoint,
+                    onion.minionColor,
+                );
+                minion.becomeSeed(startPoint, endPoint, radius);
 
-            if(i < this.nutrition - 1){
-                await this.game.waitSeconds(0.1);
+                if(i < this.nutrition - 1){
+                    await this.game.waitSeconds(0.1);
+                }
             }
+        } finally {
+            onion.endSeedMinionSpawn();
         }
     }
 }
