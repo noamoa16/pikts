@@ -1,6 +1,12 @@
+- プロンプト：
+  - src/objects/onion/parts/base.ts の上部に、src/objects/minion/appearance/plant.tsにある「花」のパーツを配置してください。当たり判定などはなく見た目だけです。
+    - Onionの花のパーツは回転 (rotation.z) します。回転は時計回りのみです。
+      - 通常は加速度も速度もゼロです。
+      - spawnSeedMinionsをしている最中は 加速度 <- Min(加速度 + a * dt, b) で加速度が増えます
+      - spawnSeedMinionsをしていないときは 加速度 <- Max(加速度 - a * dt, 0) で加速度が減少します
+      - a, bは定数です。
 - サウンドの追加
 - Onion の上部に花の見た目作成
-- Carriableに途中でMinionが追加されても運搬先の色が変わらないようにする
 - Following時にFlowerがLeafをどかして歩くようにする
 - 衝突判定の高速化
   - 距離が近い場合にのみ衝突判定

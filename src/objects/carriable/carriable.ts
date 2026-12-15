@@ -114,7 +114,7 @@ export abstract class Carriable extends Entity {
         }
 
         const counts = new Map<MinionColor, { count: number; firstIndex: number }>();
-        this.carriers.forEach((carrier, index) => {
+        this.carriers.slice(0, this.minCarriers).forEach((carrier, index) => {
             const color = carrier.minionColor;
             const entry = counts.get(color);
             if(entry){
