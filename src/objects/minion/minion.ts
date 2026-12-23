@@ -31,9 +31,9 @@ export { MinionState } from "./state";
 export abstract class Minion extends Entity {
 
     // 属性
-    public static readonly FIRE_RESISTANT: boolean = false;
-    public static readonly BURNING_DURATION_SECONDS = 2;
-    public static readonly DROWN_RESISTANT: boolean = false;
+    public static readonly FIRE_RESISTANT: boolean = false; // 炎耐性
+    public static readonly BURNING_DURATION_SECONDS = 4.0;
+    public static readonly WATER_RESISTANT: boolean = false; // 水耐性
     public static readonly DROWNING_DURATION_SECONDS = Minion.BURNING_DURATION_SECONDS;
 
     public static readonly COLOR_ORDER: readonly MinionColor[] = [
@@ -249,7 +249,7 @@ export abstract class Minion extends Entity {
 
     /** 水に触れたとき、溺れ耐性がなければ溺れている状態にする */
     public becomeDrowning(): void {
-        if (this.drownResistant || this.state === MinionState.eaten) return;
+        if (this.waterResistant || this.state === MinionState.eaten) return;
         this.carried?.removeCarrier(this);
         this.follower = null;
         this.carried = null;
@@ -294,8 +294,8 @@ export abstract class Minion extends Entity {
         return (this.constructor as typeof Minion).FIRE_RESISTANT;
     }
 
-    public get drownResistant(): boolean {
-        return (this.constructor as typeof Minion).DROWN_RESISTANT;
+    public get waterResistant(): boolean {
+        return (this.constructor as typeof Minion).WATER_RESISTANT;
     }
 
     /** 燃焼中は歩き回り、一定時間経過後に死亡 */
@@ -507,9 +507,12 @@ export abstract class Minion extends Entity {
         if (entity instanceof Minion && entity.isMovementLocked) {
             return false;
         }
-        // 運搬中は他の運搬物、Minion、Playerを通り抜ける
+        // 運搬中・溺れ中は他の運搬物、Minion、Playerを通り抜ける
         if(
-            this.state === MinionState.carrying
+            [
+                MinionState.carrying,
+                MinionState.drowning,
+            ].includes(this.state)
             && (
                 entity instanceof Carriable
                 || entity instanceof Minion

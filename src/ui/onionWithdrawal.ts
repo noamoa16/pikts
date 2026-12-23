@@ -10,7 +10,7 @@ import { Onion } from "../objects/onion/onion";
 import { Player } from "../objects/player/player";
 import { OnionWithdrawDialog } from "./onionWithdrawDialog";
 
-/** Onion 引き出し画面の入力、停止状態、Minion移動を管理する。 */
+/** Onion 引き出し画面の入力、停止状態、Minion移動を管理 */
 export class OnionWithdrawal {
     private dialog: OnionWithdrawDialog | null = null;
     private onion: Onion | null = null;

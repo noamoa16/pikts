@@ -70,25 +70,26 @@ export function createDemoScene(engine: Engine): Scene {
     new YellowPellet5(game, new Vector3(1, -2, 0));
     new BluePellet1(game, new Vector3(3, 0, 1));
 
-    new RedPelletPlant1(game, new Vector3(-2, -1, 0));
-    new YellowRedPelletPlant1(game, new Vector3(-3, -1, 0));
-    new BlueRedPelletPlant1(game, new Vector3(-4, -1, 0));
-    new RandomPelletPlant1(game, new Vector3(-5, -1, 0));
+    new RedPelletPlant1(game, new Vector3(-11, -3, 0));
+    new YellowRedPelletPlant1(game, new Vector3(-11.75, -3, 0));
+    new BlueRedPelletPlant1(game, new Vector3(-12.5, -3, 0));
+    new RandomPelletPlant1(game, new Vector3(-13.25, -3, 0));
     new Kochappy(game, new Vector3(4, 3, 0));
-    new Flame(game, new Vector3(3, -2, 0));
+    new Flame(game, new Vector3(-10, -2, 0));
     new Water(game, new Vector3(-8, -2, 0));
-    new Nectar(game, new Vector3(-10, -3, 0));
+    new Nectar(game, new Vector3(3.75, -1.75, 0));
+    new Nectar(game, new Vector3(4, -2, 0));
 
     new Block(game, new Vector3(-6, -1, 0));
     new RedPellet1(game, new Vector3(-6, -1, 1));
     new BluePellet5(game, new Vector3(-6, -4, 0));
 
-    new RedPellet10(game, new Vector3(-7, 0, 0));
-    new YellowPellet10(game, new Vector3(-9, 0, 0));
-    new BluePellet10(game, new Vector3(-11, 0, 0));
-    new RedPellet20(game, new Vector3(-7, 3, 0));
-    new YellowPellet20(game, new Vector3(-9, 3, 0));
-    new BluePellet20(game, new Vector3(-11, 3, 0));
+    new RedPellet10(game, new Vector3(-9, 0, 0));
+    new YellowPellet10(game, new Vector3(-11, 0, 0));
+    new BluePellet10(game, new Vector3(-13, 0, 0));
+    new RedPellet20(game, new Vector3(-9, 3, 0));
+    new YellowPellet20(game, new Vector3(-11, 3, 0));
+    new BluePellet20(game, new Vector3(-13, 3, 0));
 
     game.start();
 

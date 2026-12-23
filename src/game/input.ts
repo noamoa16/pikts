@@ -19,7 +19,7 @@ const DISBAND_COLOR_TARGET_DISTANCE_PER_DOUBLING = 0.2;
 const DISBAND_COLOR_TARGET_MIN_DISTANCE = 1.25;
 const DISBAND_COLOR_TARGET_MAX_DISTANCE = 1.8;
 
-/** ゲーム共通のキーボード・D-pad入力とアクションを管理する。 */
+/** ゲーム共通のキーボード・D-pad入力とアクションを管理 */
 export class GameInput {
     private readonly dpad: Dpad;
     private readonly onionWithdrawal: OnionWithdrawal;
@@ -108,6 +108,7 @@ export class GameInput {
         }
     }
 
+    /** 隊列内の Minion を解散 */
     private disbandFollowingMinions(): void {
         const following = this.game.objects.filter((object): object is Minion =>
             object instanceof Minion && object.state === MinionState.following,
@@ -156,6 +157,7 @@ export class GameInput {
         }
     }
 
+    /** デバッグ専用： Minion を各色5匹ずつ Player 上部に出現させる */
     private addMinions(): void {
         const minionCount = this.game.objects.filter(object => object instanceof Minion).length;
         if (minionCount > 200) return;
@@ -166,6 +168,7 @@ export class GameInput {
         for (let i = 0; i < 5; i++) new BlueMinion(this.game, spawnPosition.clone());
     }
 
+    /** デバッグ専用： 地上にいる全ての Minion を花にする */
     private makeAllMinionsFlowers(): void {
         for (const object of this.game.objects) {
             if (object instanceof Minion) object.becomeFlower();
