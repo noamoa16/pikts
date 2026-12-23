@@ -1,8 +1,4 @@
 - プロンプト：
-  - src/game/input.ts の separateDisbandTargets の前に、関数の説明の doc を書いて
-  - src/ui/onionWithdrawal.ts OnionWithdrawal.{moveCount,close,getFollowing} の前に、関数の説明の doc を書いて
-  - Following時にFlowerがLeafをどかして歩くようにしてください。Flowerの方が移動速度が速いですが、Leafが前方にいることで移動速度が活かされません。
-  - Onion から Minion を預ける/引き出す際 (OnionWithdrawal) に、長押しして高速に預けられる/引き出せるようにしてください。
   - SpaceShip オブジェクトを作成してください。
     - 半径0.5、高さ2の円柱
     - 灰色
@@ -10,6 +6,8 @@
     - (-6, 3, 0) に配置すること
   - Minion が物を運搬する際に、運搬している Minion 集合に 1匹でも water resistance のない Minion がいれば、Waterを避けて (障害物とみなすと良いでしょう) 運搬をするようにしてください。
 - サウンドの追加
+- 水に入るときに溺れている Minion に引っ掛かる問題の解消
+- Flower が燃えても赤くならない問題の解消
 - 衝突判定の高速化
   - 距離が近い場合にのみ衝突判定
   - n(n-1)/2 回の比較を避ける

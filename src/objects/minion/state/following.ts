@@ -1,6 +1,8 @@
 import { Minion } from "../minion";
 import { calcEnemyAvoidanceMoveVector, calcMinionFollowMoveVector, calcMinionHoldFormationMoveVector } from "../movement/movement";
 import type { MinionStateUpdateActions } from "./actions";
+import { PlantState } from "../appearance/plant";
+import { moveFollowingLeavesAside } from "../movement/separation";
 
 export function updateFollowingState(
     minion: Minion,
@@ -12,9 +14,7 @@ export function updateFollowingState(
         return;
     }
 
-    const followingMinions = minion.follower.hasHoldingMinion
-        ? actions.getFollowingMinions()
-        : [];
+    const followingMinions = actions.getFollowingMinions();
     const colorMinions = minion.follower.hasHoldingMinion
         ? followingMinions
             .filter(other => other.minionColor === minion.minionColor)
@@ -55,11 +55,17 @@ export function updateFollowingState(
     const overlappingEnemies = nearbyEnemies.filter(enemy =>
         minion.distanceToSurface(enemy) <= 0,
     );
+    const leavesInGroup = minion.plantState === PlantState.flower
+        ? followingMinions.filter(other => other.plantState === PlantState.leaf)
+        : [];
     actions.moveFor(
         combinedMove,
-        overlappingEnemies,
-        minion.follower.hasHoldingMinion,
+        [...overlappingEnemies, ...leavesInGroup],
+        minion.follower.hasHoldingMinion || leavesInGroup.length > 0,
     );
+    if (leavesInGroup.length > 0) {
+        moveFollowingLeavesAside(minion, leavesInGroup, combinedMove);
+    }
     if (combinedMove.lengthSquared() === 0) {
         actions.separateFromOverlappingEntities(deltaSeconds);
     }

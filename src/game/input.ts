@@ -176,6 +176,7 @@ export class GameInput {
     }
 }
 
+/** 色ごとの解散先が近すぎる場合、元の平均位置を保ちながら一定距離まで引き離す */
 function separateDisbandTargets(
     targetsByColor: Map<MinionColor, { x: number; y: number }>,
     minionCount: number,

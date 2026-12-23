@@ -1,4 +1,4 @@
-import { Vector2 } from "#vendor/babylon";
+import { Vector2, Vector3 } from "#vendor/babylon";
 import { rotate2D, toVector2, toVector3 } from "../../../core/math";
 import { Random } from "../../../core/random";
 import { Carriable } from "../../carriable/carriable";
@@ -7,6 +7,7 @@ import { Player } from "../../player/player";
 import { calcSeparationDirection } from "./movement";
 import { Minion } from "../minion";
 import { MinionState } from "../state";
+import { PlantState } from "../appearance/plant";
 
 /** 重なった Entity から Minion を押し出す */
 export function separateFromOverlappingEntities(
@@ -112,6 +113,29 @@ export function separateFromOverlappingMinions(
         const angle = attempt === 0 ? 0 : angleStep * (attempt % 2 === 0 ? 1 : -1);
         const move = rotate2D(direction.normalize(), angle).scale(MOVE_DISTANCE);
         minion.moveFor(toVector3(move), { ignoredEntities: overlaps });
+    }
+}
+
+/** Following中のFlowerが進めるよう、重なったLeafを進路の脇へ押し出す */
+export function moveFollowingLeavesAside(
+    flower: Minion,
+    leaves: readonly Minion[],
+    moveDirection: Vector3,
+): void {
+    const direction = toVector2(moveDirection);
+    if (direction.lengthSquared() === 0) return;
+    direction.normalize();
+
+    for (const leaf of leaves) {
+        if (leaf.plantState !== PlantState.leaf || !flower.figure.intersects(leaf.figure)) continue;
+
+        const offset = toVector2(leaf.position.subtract(flower.position));
+        const side = new Vector2(-direction.y, direction.x);
+        if (offset.lengthSquared() > 0 && offset.x * side.x + offset.y * side.y < 0) {
+            side.scaleInPlace(-1);
+        }
+        const distance = flower.size / 2 + leaf.size / 2 + 0.02;
+        leaf.moveFor(toVector3(side.scale(distance)), { ignoredEntities: [flower] });
     }
 }
 

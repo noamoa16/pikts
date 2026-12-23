@@ -19,6 +19,8 @@ export class OnionWithdrawal {
     private initialFollowing = 0;
     private suppressHoldRelease = false;
     private enterDown = false;
+    private countRepeat: ReturnType<typeof setTimeout> | null = null;
+    private countDirection: "up" | "down" | null = null;
 
     constructor(private readonly game: Game, private readonly player: Player) {
         window.addEventListener("keydown", this.onKeyDown, true);
@@ -57,7 +59,8 @@ export class OnionWithdrawal {
                 this.draftFollowing = nextFollowing;
             },
             (direction, pressed) => {
-                if (pressed) this.moveCount(direction);
+                if (pressed) this.startCountRepeat(direction);
+                else this.stopCountRepeat(direction);
             },
         );
         parent.append(this.dialog.element);
@@ -73,7 +76,10 @@ export class OnionWithdrawal {
             return true;
         }
         if (!this.dialog) return false;
-        if ((action === "up" || action === "down") && pressed) this.moveCount(action);
+        if (action === "up" || action === "down") {
+            if (pressed) this.startCountRepeat(action);
+            else this.stopCountRepeat(action);
+        }
         if (action === "hold" && pressed) {
             this.suppressHoldRelease = true;
             this.close(true);
@@ -92,7 +98,7 @@ export class OnionWithdrawal {
         if (event.code === "KeyW" || event.code === "KeyS") {
             event.preventDefault();
             event.stopImmediatePropagation();
-            if (!event.repeat) this.moveCount(event.code === "KeyW" ? "up" : "down");
+            if (!event.repeat) this.startCountRepeat(event.code === "KeyW" ? "up" : "down");
             return;
         }
         if (event.code === "Escape") {
@@ -112,6 +118,14 @@ export class OnionWithdrawal {
     };
 
     private readonly onKeyUp = (event: KeyboardEvent): void => {
+        if (event.code === "KeyW" || event.code === "KeyS") {
+            if (this.dialog) {
+                event.preventDefault();
+                event.stopImmediatePropagation();
+            }
+            this.stopCountRepeat(event.code === "KeyW" ? "up" : "down");
+            return;
+        }
         if (event.code !== "Enter" || !this.enterDown) return;
         this.enterDown = false;
         this.suppressHoldRelease = false;
@@ -131,6 +145,7 @@ export class OnionWithdrawal {
             ?? null;
     }
 
+    /** 上下入力に応じて、保管数と連れ歩き数の仮設定を1匹分ずつ変更 */
     private moveCount(direction: "up" | "down"): void {
         if (!this.dialog) return;
         if (direction === "up" && this.draftFollowing > 0) {
@@ -140,10 +155,34 @@ export class OnionWithdrawal {
         }
     }
 
+    /** 押した瞬間に1匹変更し、押し続けている間は高速で繰り返す */
+    private startCountRepeat(direction: "up" | "down"): void {
+        if (!this.dialog || this.countDirection === direction) return;
+        this.stopCountRepeat();
+        this.countDirection = direction;
+        this.moveCount(direction);
+        this.countRepeat = setTimeout(() => this.repeatCount(direction), 100);
+    }
+
+    private repeatCount(direction: "up" | "down"): void {
+        if (!this.dialog || this.countDirection !== direction) return;
+        this.moveCount(direction);
+        this.countRepeat = setTimeout(() => this.repeatCount(direction), 50);
+    }
+
+    private stopCountRepeat(direction?: "up" | "down"): void {
+        if (direction && this.countDirection !== direction) return;
+        if (this.countRepeat !== null) clearTimeout(this.countRepeat);
+        this.countRepeat = null;
+        this.countDirection = null;
+    }
+
+    /** ダイアログを閉じ、確定時はMinion数の変更を反映してゲームを再開 */
     private close(commit: boolean): void {
         const dialog = this.dialog;
         const onion = this.onion;
         if (!dialog || !onion) return;
+        this.stopCountRepeat();
         if (commit) this.applyChanges(onion);
         dialog.remove();
         this.dialog = null;
@@ -186,6 +225,7 @@ export class OnionWithdrawal {
         }
     }
 
+    /** 特定色の隊列内の Minion を取得 */
     private getFollowing(color: MinionColor): Minion[] {
         return this.game.objects.filter((object): object is Minion =>
             object instanceof Minion
