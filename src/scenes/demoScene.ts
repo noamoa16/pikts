@@ -38,6 +38,7 @@ import { Water } from "../objects/water";
 import { Nectar } from "../objects/nectar";
 import { MinionColor } from "../objects/minion/color";
 import { PlantState } from "../objects/minion/appearance/plant";
+import { SpaceShip } from "../objects/spaceShip";
 
 // let shadowGen: ShadowGenerator;
 
@@ -52,6 +53,7 @@ export function createDemoScene(engine: Engine): Scene {
 
     // オブジェクト生成
     new Player(game, new Vector3(0, 0, 0));
+    new SpaceShip(game, new Vector3(-6, 3, 0));
     new Block(game, new Vector3(3, 1, 0));
     new Slope(game, new Vector3(-2, -3, 0), 1, Dir4.Right);
     new Block(game, new Vector3(-0.5, -3, 0));
