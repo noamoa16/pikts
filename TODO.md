@@ -1,19 +1,7 @@
-- プロンプト：
-  - Minionが燃えるとPlantが赤くなる処理があります。LeafのMinionはPlantが赤くなりますが、FlowerのMinionはPlantが赤くなりません。FlowerのMinionも、燃えている際はPlantを赤くするようにしてください。
-  - Bridgeオブジェクトを作成して
-    - コンストラクタ引数で方向(Dir4)を指定できる。方向の指定は必須。
-    - 形は直方体で、size = 0.5 を想定
-    - 当たり判定は
-      - 方向がLeft, Rightの場合：サイズ (size, size * 4, size)
-      - 方向がFront, Backの場合：サイズ (size * 4, size, size)
-    - 色は茶色
-    - 見た目は円柱で、円の面が
-      - 方向がLeft, Rightの場合：xz平面と平行
-      - 方向がFront, Backの場合：yz平面と平行
-    - demoSceneの (-10, -3, 0) に配置して
-      - 方向は Left
 - サウンドの追加
 - SpaceShip (円柱) に引っ掛かる問題の解消
+  - ペレットは引っ掛からないので、ペレットの実装に合わせると良さそうか
+- 隊列移動
 - 衝突判定の高速化
   - 距離が近い場合にのみ衝突判定
   - n(n-1)/2 回の比較を避ける

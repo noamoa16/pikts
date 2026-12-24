@@ -39,6 +39,7 @@ import { Nectar } from "../objects/nectar";
 import { MinionColor } from "../objects/minion/color";
 import { PlantState } from "../objects/minion/appearance/plant";
 import { SpaceShip } from "../objects/spaceShip";
+import { Bridge } from "../objects/bridge";
 
 // let shadowGen: ShadowGenerator;
 
@@ -57,6 +58,7 @@ export function createDemoScene(engine: Engine): Scene {
     new Block(game, new Vector3(3, 1, 0));
     new Slope(game, new Vector3(-2, -3, 0), 1, Dir4.Right);
     new Block(game, new Vector3(-0.5, -3, 0));
+    new Bridge(game, new Vector3(-10, -3, 0), Dir4.Left);
     new Slope(game, new Vector3(2.5, -3, 0), 1, Dir4.Right);
     for(let i = -2; i <= -0.5; i += 0.2) new RedMinion(game, new Vector3(i, 0, 0));
     for(let i = -2; i <= -0.5; i += 0.2) new YellowMinion(game, new Vector3(i, 0.5, 0));
