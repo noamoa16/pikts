@@ -24,6 +24,7 @@ export class Plant {
     private readonly scale: number;
     private readonly leafRoot: Vector3;
     private readonly leafMaterial: StandardMaterial;
+    private readonly flowerMaterial: StandardMaterial;
     private readonly stemMaterial: StandardMaterial;
     private readonly veinMaterial: StandardMaterial;
     private readonly glowMaterial: StandardMaterial;
@@ -84,7 +85,7 @@ export class Plant {
         this.flowerRoot.position = root.add(new Vector3(0, 0, scale * 2.2));
         this.flowerRoot.rotation.x = -Math.PI / 2;
         this.flowerRoot.setEnabled(false);
-        const flowerMaterial = this.createMaterial(
+        this.flowerMaterial = this.createMaterial(
             scene,
             `${minion.name}.plant.flower.material`,
             Color3.White(),
@@ -107,7 +108,7 @@ export class Plant {
                 petalSpread * Math.sin(angle),
             );
             petal.rotation.x = -Math.PI / 2;
-            petal.material = flowerMaterial;
+            petal.material = this.flowerMaterial;
             petal.isPickable = false;
             petal.checkCollisions = false;
         }
@@ -186,6 +187,9 @@ export class Plant {
             : flowering
                 ? new Color3(1, 1, 1)
                 : new Color3(0.2, 0.75, 0.2);
+        this.flowerMaterial.diffuseColor = this.burning
+            ? new Color3(1, 0, 0)
+            : Color3.White();
         this.stemMaterial.diffuseColor = this.burning
             ? new Color3(0.65, 0.04, 0.04)
             : new Color3(0.12, 0.55, 0.12);

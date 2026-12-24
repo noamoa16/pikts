@@ -511,6 +511,10 @@ export abstract class Minion extends Entity {
         if (entity instanceof Minion && entity.state === MinionState.drowning) {
             return false;
         }
+        // 燃えているMinionは、他のMinionの移動を遮らない
+        if (entity instanceof Minion && entity.state === MinionState.burning) {
+            return false;
+        }
         // 運搬中・溺れ中は他の運搬物、Minion、Playerを通り抜ける
         if(
             [

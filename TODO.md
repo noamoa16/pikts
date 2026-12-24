@@ -1,5 +1,4 @@
 - プロンプト：
-  - 複数の Minion を連れてWaterに入ったときに、初めにWaterに入って溺れるMinionに引っかかって後続のMinionが進めなくてスタックしてしまう問題があります。溺れている状態の Minion は他のMinionとの当たり判定を考えないように変更し、後続のMinionが進めるようにしてください。
   - Minionが燃えるとPlantが赤くなる処理があります。LeafのMinionはPlantが赤くなりますが、FlowerのMinionはPlantが赤くなりません。FlowerのMinionも、燃えている際はPlantを赤くするようにしてください。
   - Bridgeオブジェクトを作成して
     - コンストラクタ引数で方向(Dir4)を指定できる。方向の指定は必須。
