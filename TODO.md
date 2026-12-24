@@ -1,5 +1,4 @@
 - プロンプト：
-  - Minion が物を運搬する際に、運搬している Minion 集合に 1匹でも water resistance のない Minion がいれば、Waterを避けて (障害物とみなすと良いでしょう) 運搬をするようにしてください。
   - 複数の Minion を連れてWaterに入ったときに、初めにWaterに入って溺れるMinionに引っかかって後続のMinionが進めなくてスタックしてしまう問題があります。溺れている状態の Minion は他のMinionとの当たり判定を考えないように変更し、後続のMinionが進めるようにしてください。
   - Minionが燃えるとPlantが赤くなる処理があります。LeafのMinionはPlantが赤くなりますが、FlowerのMinionはPlantが赤くなりません。FlowerのMinionも、燃えている際はPlantを赤くするようにしてください。
   - Bridgeオブジェクトを作成して

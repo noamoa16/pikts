@@ -15,6 +15,7 @@ import { MinionColor } from "../minion/color";
 import { Player } from "../player/player";
 import { Onion } from "../onion/onion";
 import { Enemy } from "../enemy/enemy";
+import { Water } from "../water";
 import { CarrierCountLabel } from "./carrierCountLabel";
 import { CarriableAbsorption } from "./carriableAbsorption";
 
@@ -211,10 +212,11 @@ export abstract class Carriable extends Entity {
             this.position = new Vector3(start.x, start.y, this.position.z);
         }
 
+        const gridMap = this.getCarryingGridMap(start);
         const direction = findGridPath(
             start,
             goal,
-            this.game.gridMap,
+            gridMap,
             this.groundingPosition.z,
             this.size / 2,
         )?.[0];
@@ -222,6 +224,26 @@ export abstract class Carriable extends Entity {
 
         const next = { x: start.x + direction.x, y: start.y + direction.y };
         this.moveTowardGridPoint(next, deltaSeconds);
+    }
+
+    /** 水耐性のない Minion がいる場合、水のあるセルを運搬ルートの障害物にする */
+    private getCarryingGridMap(start: GridPoint) {
+        if (this.carriers.every(carrier => carrier.waterResistant)) {
+            return this.game.gridMap;
+        }
+
+        const waterCells = this.game.objects
+            .filter((object): object is Water => object instanceof Water)
+            .map(water => ({
+                x: Math.floor(water.position.x + 0.5),
+                y: Math.floor(water.position.y + 0.5),
+            }))
+            // If already on water, permit leaving the current cell.
+            .filter(point => point.x !== start.x || point.y !== start.y);
+        return {
+            bounds: this.game.gridMap.bounds,
+            blocked: [...this.game.gridMap.blocked, ...waterCells],
+        };
     }
 
     private moveTowardGridPoint(point: GridPoint, deltaSeconds: number): void{
