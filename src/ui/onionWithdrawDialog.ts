@@ -15,6 +15,8 @@ export class OnionWithdrawDialog {
         private readonly onMove: (direction: "up" | "down", pressed: boolean) => void,
     ) {
         const shade = minionColorToString(color);
+
+        // ダイアログ表示中はゲーム画面を少し暗くする
         this.element = document.createElement("div");
         Object.assign(this.element.style, {
             position: "absolute", inset: "0", zIndex: "30", display: "grid",
@@ -30,8 +32,8 @@ export class OnionWithdrawDialog {
             display: "flex", gap: "8px", alignItems: "center", justifyContent: "center",
         } satisfies Partial<CSSStyleDeclaration>);
         buttons.append(
-            this.createButton("W", "up"),
-            this.createButton("S", "down"),
+            this.createArrowButton("W", "up"),
+            this.createArrowButton("S", "down"),
         );
         this.element.append(this.stored, buttons, this.following);
     }
@@ -57,7 +59,7 @@ export class OnionWithdrawDialog {
         return input;
     }
 
-    private createButton(label: string, direction: "up" | "down"): HTMLButtonElement {
+    private createArrowButton(label: string, direction: "up" | "down"): HTMLButtonElement {
         const button = document.createElement("button");
         button.type = "button";
         button.textContent = label;

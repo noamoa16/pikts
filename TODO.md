@@ -1,5 +1,19 @@
 - プロンプト：
   - Minion が物を運搬する際に、運搬している Minion 集合に 1匹でも water resistance のない Minion がいれば、Waterを避けて (障害物とみなすと良いでしょう) 運搬をするようにしてください。
+  - 複数の Minion を連れてWaterに入ったときに、初めにWaterに入って溺れるMinionに引っかかって後続のMinionが進めなくてスタックしてしまう問題があります。溺れている状態の Minion は他のMinionとの当たり判定を考えないように変更し、後続のMinionが進めるようにしてください。
+  - Minionが燃えるとPlantが赤くなる処理があります。LeafのMinionはPlantが赤くなりますが、FlowerのMinionはPlantが赤くなりません。FlowerのMinionも、燃えている際はPlantを赤くするようにしてください。
+  - Bridgeオブジェクトを作成して
+    - コンストラクタ引数で方向(Dir4)を指定できる。方向の指定は必須。
+    - 形は直方体で、size = 0.5 を想定
+    - 当たり判定は
+      - 方向がLeft, Rightの場合：サイズ (size, size * 4, size)
+      - 方向がFront, Backの場合：サイズ (size * 4, size, size)
+    - 色は茶色
+    - 見た目は円柱で、円の面が
+      - 方向がLeft, Rightの場合：xz平面と平行
+      - 方向がFront, Backの場合：yz平面と平行
+    - demoSceneの (-10, -3, 0) に配置して
+      - 方向は Left
 - サウンドの追加
 - 水に入るときに溺れている Minion に引っ掛かる問題の解消
 - Flower が燃えても赤くならない問題の解消

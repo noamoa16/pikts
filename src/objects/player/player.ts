@@ -94,7 +94,9 @@ export class Player extends Entity {
         for(const object of this.game.objects){
             if(!(object instanceof Minion)) continue;
             if(object.state !== MinionState.following) continue;
-            const distanceSq = Vector3.DistanceSquared(this.groundingPosition, object.groundingPosition);
+            const d = this.groundingPosition.subtract(object.groundingPosition);
+            const distanceSq = d.x * d.x + d.y * d.y + 4 * 4 * d.z * d.z; // z座標は距離4倍で計上する
+            // const distanceSq = Vector3.DistanceSquared(this.groundingPosition, object.groundingPosition);
             if(distanceSq <= minDistanceSq){
                 minDistanceSq = distanceSq;
                 candidate = object; 
