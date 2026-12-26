@@ -82,8 +82,8 @@ export function getNearestGridPoint(
 
 /**
  * 有限グリッド内でダイクストラのアルゴリズムを使って最短経路を求める。
- * 戻り値は絶対座標ではなく、移動量です。斜め移動は √2 のコスト、縦横移動は 1 のコストで計算し、
- * 対角移動が可能なのは 両隣接セル（縦横）に障害物が無いときのみ。
+ * 戻り値は絶対座標ではなく、移動量です。斜め移動は √2 のコスト、縦横移動は 1 のコストで計算します。
+ * 対角移動時は、両隣接セルに障害物がなく、必要なら追加判定も通過した場合だけ許可します。
  * 開始点または終了点が無効／ブロック状態、もしくは経路が存在しない場合には null を返す。
  * マップの境界は含む。
  */
@@ -93,6 +93,7 @@ export function findGridPath(
     map: GridMap,
     altitude = 0,
     height = 0,
+    canMoveDiagonally?: (from: GridPoint, to: GridPoint) => boolean,
 ): GridDirection[] | null {
     const { bounds } = map;
     if (
@@ -144,6 +145,7 @@ export function findGridPath(
                 const sideX = key({ x: next.x, y: current.point.y });
                 const sideY = key({ x: current.point.x, y: next.y });
                 if (blocked.has(sideX) || blocked.has(sideY)) continue;
+                if (canMoveDiagonally && !canMoveDiagonally(current.point, next)) continue;
             }
 
             const candidateDistance = current.distance + (direction.x !== 0 && direction.y !== 0 ? Math.SQRT2 : 1);

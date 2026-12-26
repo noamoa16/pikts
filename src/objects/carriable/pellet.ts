@@ -122,7 +122,7 @@ export abstract class Pellet extends Carriable {
     }
 
     constructor(game: Game, position: Vector3, public readonly num: number) {
-        const size = (Math.floor(Math.sqrt(num)) + 1) * 3 / 16;
+        const size = (Math.floor(Math.sqrt(num)) + 1) * 3 / 20;
         super(game, position, size, size / 4);
         createPelletAppearance(
             this.mesh,

@@ -18,6 +18,7 @@ import { PlayerDebugOverlay } from "../ui/debug/playerDebugOverlay";
 import { MinionColor } from "../objects/minion/color";
 import { PlantState } from "../objects/minion/appearance/plant";
 import { createFillLight, createShadowMap, createSunLight } from "../rendering/light";
+import { CarryingRouteOverlay } from "../ui/debug/carryingRouteOverlay";
 
 export class Game {
 
@@ -51,6 +52,7 @@ export class Game {
     public readonly camera: MainCamera;
     public readonly gameHudDisplay: GameHudDisplay;
     public readonly entityInspector: EntityInspector | null;
+    private readonly carryingRouteOverlay: CarryingRouteOverlay | null;
     public readonly frameTimerUpdate = new FrameTimer(30);
     public readonly frameTimerCollision = new FrameTimer(30);
     private readonly audio = new AudioManager();
@@ -64,7 +66,7 @@ export class Game {
         bounds: { minX: 0, maxX: 0, minY: 0, maxY: 0 },
         blocked: [],
     };
-    /** Snapshot of the current grid bounds and cells occupied by Blocks/Slopes. */
+    /** Snapshot of the current grid bounds and cells occupied by pathfinding obstacles. */
     public get gridMap(): GridMap { return this._gridMap; }
 
     private _onions: Onion[] = [];
@@ -102,6 +104,9 @@ export class Game {
         this.gameHudDisplay = new GameHudDisplay(this, canvas);
         this.entityInspector = this.isDevelopment
             ? new EntityInspector(this, canvas)
+            : null;
+        this.carryingRouteOverlay = this.isDevelopment
+            ? new CarryingRouteOverlay(this.scene)
             : null;
         this.scene.onDisposeObservable.add(() => {
             this.gameHudDisplay.remove();
@@ -158,6 +163,7 @@ export class Game {
 
         this.scene.onDisposeObservable.add(() => {
             playerDebugOverlay?.remove();
+            this.carryingRouteOverlay?.remove();
             onDispose?.();
         });
     }
@@ -229,6 +235,7 @@ export class Game {
             if (this.effects.includes(effect)) effect.update(deltaSeconds);
         }
         this.updateGridMap();
+        this.carryingRouteOverlay?.update(this.objects);
         this._onions = this.objects
             .filter((object): object is Onion =>
                 object instanceof Onion,

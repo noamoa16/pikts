@@ -10,7 +10,7 @@ import { Entity } from "./entity";
 
 export class SpaceShip extends Entity {
     constructor(game: Game, position: Vector3) {
-        super(game, "spaceShip", Shape.Cylinder, 1, position, {
+        super(game, "spaceShip", Shape.Cylinder, 0.5, position, {
             fall: false,
             height: 2,
         });

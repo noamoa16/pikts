@@ -2,6 +2,7 @@ import { Dir4, Slope as SlopeFigure } from "../physics/figure";
 import type { Entity } from "../objects/entity";
 import { Block } from "../objects/block";
 import { Slope as SlopeEntity } from "../objects/slope";
+import { SpaceShip } from "../objects/spaceShip";
 import type { GridBounds, GridMap, GridObstacle } from "./gridPathfinding";
 
 /** Builds the pathfinding grid from the current world entities. */
@@ -25,7 +26,11 @@ function getFootprint(object: Entity): { halfX: number; halfY: number } {
 function createGridObstaclePoints(objects: readonly Entity[]): GridObstacle[] {
     const points = new Map<string, GridObstacle>();
     for (const object of objects) {
-        if (!(object instanceof Block || object instanceof SlopeEntity)) continue;
+        if (
+            !(object instanceof Block)
+            && !(object instanceof SlopeEntity)
+            && !(object instanceof SpaceShip)
+        ) continue;
 
         const { halfX, halfY } = getFootprint(object);
         let minZ = object.position.z - object.size / 2;
@@ -33,6 +38,9 @@ function createGridObstaclePoints(objects: readonly Entity[]): GridObstacle[] {
         if (object instanceof SlopeEntity && object.figure instanceof SlopeFigure) {
             minZ = object.figure.center.z - object.figure.height / 2;
             maxZ = object.figure.center.z + object.figure.height / 2;
+        } else if (object instanceof SpaceShip) {
+            minZ = object.groundingPosition.z;
+            maxZ = object.topPosition.z;
         }
 
         const minX = Math.ceil(object.position.x - halfX - 1e-6);

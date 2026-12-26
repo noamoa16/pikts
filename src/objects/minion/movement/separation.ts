@@ -4,6 +4,7 @@ import { Random } from "../../../core/random";
 import { Carriable } from "../../carriable/carriable";
 import { Entity } from "../../entity";
 import { Player } from "../../player/player";
+import { SpaceShip } from "../../spaceShip";
 import { calcSeparationDirection } from "./movement";
 import { Minion } from "../minion";
 import { MinionState } from "../state";
@@ -50,8 +51,8 @@ export function separateFromOverlappingEntities(
     minion.moveFor(toVector3(direction), { ignoredEntities });
 }
 
-/** 運搬物にめり込んだ Minion を、運搬物から離す */
-export function separateFromNearbyCarriables(
+/** 円柱の運搬物や SpaceShip に近付きすぎた Minion を押し出す */
+export function separateFromNearbyCylinders(
     minion: Minion,
     entities: readonly Entity[],
     deltaSeconds: number,
@@ -60,23 +61,27 @@ export function separateFromNearbyCarriables(
     const SEPARATION_SPEED = 0.5;
     const MIN_DISTANCE_SQ = 0.000001;
     let direction = new Vector2();
-    const ignoredEntities: Carriable[] = [];
+    const ignoredEntities: Entity[] = [];
 
-    for (const carriable of entities) {
-        if (!(carriable instanceof Carriable)) continue;
-        // 運搬中は、運んでいる物との距離だけを保つ。他の運搬物は通り抜ける。
-        if (minion.state === MinionState.carrying && carriable !== minion.carried) continue;
+    for (const object of entities) {
+        if (!(object instanceof Carriable || object instanceof SpaceShip)) continue;
+        // 運搬中は、運んでいる物と SpaceShip との距離を保つ。他の運搬物は通り抜ける。
+        if (
+            object instanceof Carriable
+            && minion.state === MinionState.carrying
+            && object !== minion.carried
+        ) continue;
 
-        const diff = toVector2(minion.position.subtract(carriable.position));
+        const diff = toVector2(minion.position.subtract(object.position));
         const distance = diff.length();
-        const minDistance = carriable.radius + minion.size / 2 + PROXIMITY_MARGIN;
+        const minDistance = object.size / 2 + minion.size / 2 + PROXIMITY_MARGIN;
         if (distance >= minDistance) continue;
 
         if (distance * distance < MIN_DISTANCE_SQ) {
-            diff.copyFrom(calcSeparationDirection(minion, carriable));
+            diff.copyFrom(calcSeparationDirection(minion, object));
         }
         direction.addInPlace(diff.normalize().scale(minDistance - distance));
-        ignoredEntities.push(carriable);
+        ignoredEntities.push(object);
     }
 
     if (direction.lengthSquared() === 0) return;

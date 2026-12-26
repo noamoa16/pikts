@@ -18,7 +18,7 @@ import { MinionAppearance } from "./appearance/appearance";
 import { MinionRotation } from "./movement/rotation";
 import { SoulEffect } from "../../effects/soulEffect";
 import {
-    separateFromNearbyCarriables,
+    separateFromNearbyCylinders,
     separateFromOverlappingEntities,
     separateFromOverlappingMinions,
 } from "./movement/separation";
@@ -214,7 +214,7 @@ export abstract class Minion extends Entity {
                 MinionState.carrying,
                 MinionState.attack,
             ].includes(this.state)) {
-            separateFromNearbyCarriables(this, this.game.objects, deltaSeconds);
+            separateFromNearbyCylinders(this, this.game.objects, deltaSeconds);
         }
 
         if (this.state === MinionState.thrown) {
@@ -503,6 +503,9 @@ export abstract class Minion extends Entity {
     }
 
     protected override isBlockedBy(entity: Entity): boolean {
+        // 運搬中は物理的な移動を妨げない。炎などの接触イベントは別系統で処理する。
+        if (this.state === MinionState.carrying) return false;
+
         // 花への変化中のMinionは、他のMinionの移動を遮らない
         if (entity instanceof Minion && entity.isMovementLocked) {
             return false;

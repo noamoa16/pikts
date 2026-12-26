@@ -7,6 +7,7 @@ import {
 import { toVector3 } from "../../core/math";
 import { findGridPath, getNearestGridPoint, type GridPoint } from "../../core/gridPathfinding";
 import { Shape } from "../../physics/figure";
+import { createEntityFigure } from "../entityShape";
 import { Game } from "../../game";
 import { Color } from "../../rendering/color";
 import { Entity } from "../entity";
@@ -156,6 +157,41 @@ export abstract class Carriable extends Entity {
         this.carriers = this.carriers.filter(carrier => carrier !== minion);
     }
 
+    /** 運搬中の経路をデバッグ表示するためのグリッド座標列 */
+    public getCarryingRoutePoints(): Vector3[] | null {
+        if (this.state !== CarriableState.carried) return null;
+        const target = this.getTargetOnion();
+        if (!target) return null;
+
+        const goal = getNearestGridPoint(target.position.x, target.position.y);
+        const start = getNearestGridPoint(this.position.x, this.position.y, goal);
+        const points = [new Vector3(this.position.x, this.position.y, this.groundingPosition.z + 0.08)];
+        const startDistance = Math.hypot(start.x - this.position.x, start.y - this.position.y);
+        if (startDistance > 1e-6) {
+            points.push(new Vector3(start.x, start.y, this.groundingPosition.z + 0.08));
+            return points;
+        }
+
+        const path = findGridPath(
+            start,
+            goal,
+            this.getCarryingGridMap(start),
+            this.groundingPosition.z,
+            this.size / 2,
+            (from, to) => this.canMoveDiagonally(from, to),
+        );
+        if (!path) return points;
+        for (const direction of path) {
+            const previous = points[points.length - 1];
+            points.push(new Vector3(
+                previous.x + direction.x,
+                previous.y + direction.y,
+                this.groundingPosition.z + 0.08,
+            ));
+        }
+        return points;
+    }
+
     public calcCarryingSpeed(): number{
         const carryingSpeed = this.carriers.reduce((total, carrier) => total + carrier.carryingSpeed, 0);
         if(this.carriers.length >= this.minCarriers){
@@ -212,18 +248,60 @@ export abstract class Carriable extends Entity {
             this.position = new Vector3(start.x, start.y, this.position.z);
         }
 
-        const gridMap = this.getCarryingGridMap(start);
         const direction = findGridPath(
             start,
             goal,
-            gridMap,
+            this.getCarryingGridMap(start),
             this.groundingPosition.z,
             this.size / 2,
+            (from, to) => this.canMoveDiagonally(from, to),
         )?.[0];
         if(!direction) return;
 
         const next = { x: start.x + direction.x, y: start.y + direction.y };
         this.moveTowardGridPoint(next, deltaSeconds);
+    }
+
+    /** `moveFor` moves X before Y, so reject a diagonal grid step if either leg collides. */
+    private canMoveDiagonally(from: GridPoint, to: GridPoint): boolean {
+        const xDirection = new Vector3(to.x - from.x, 0, 0);
+        const yDirection = new Vector3(0, to.y - from.y, 0);
+        let figure = createEntityFigure(
+            this.shape,
+            new Vector3(from.x, from.y, this.position.z),
+            this.size,
+            this.height,
+        );
+
+        if (!this.hasMovementSpace(figure, xDirection)) return false;
+        figure = createEntityFigure(
+            this.shape,
+            new Vector3(to.x, from.y, this.position.z),
+            this.size,
+            this.height,
+        );
+        return this.hasMovementSpace(figure, yDirection);
+    }
+
+    private hasMovementSpace(
+        figure: ReturnType<typeof createEntityFigure>,
+        direction: Vector3,
+    ): boolean {
+        const distance = direction.length();
+        for (const entity of this.game.objects) {
+            if (
+                entity === this
+                || !entity.checkCollisions
+                || this.carriers.some(carrier => carrier === entity)
+                || !entity.blocksMovementInDirection(direction)
+                || !this.isBlockedBy(entity)
+            ) continue;
+
+            if (figure.space(entity.figure, direction) < distance - 3 * Number.EPSILON) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** 水耐性のない Minion がいる場合、水のあるセルを運搬ルートの障害物にする */

@@ -36,5 +36,7 @@ export function updateCarryingState(
             actions.moveFor(move, [carriable]);
         }
     }
-    actions.setCollisionsEnabled(true);
+    // Carriers should not block one another or the carried object. Collision
+    // events remain enabled separately, so hazards such as Flame still trigger.
+    actions.setCollisionsEnabled(false);
 }
