@@ -12,6 +12,7 @@ const initialActionState = (): Record<PlayerAction, boolean> => ({
     left: false,
     right: false,
     whistle: false,
+    formation: false,
     hold: false,
 });
 

@@ -82,6 +82,31 @@ export function calcMinionHoldFormationMoveVector(
     ));
 }
 
+/** Keep following Minions in a line from the player toward the cursor. */
+export function calcMinionCursorFormationMoveVector(
+    minionPosition: Vector3,
+    playerPosition: Vector3,
+    cursorDirection: Vector2,
+    slotIndex: number,
+    slotCount: number,
+    speed: number,
+    deltaSeconds: number,
+): Vector3 {
+    const STOPPING_DISTANCE = 0.1;
+    const cursorDistance = cursorDirection.length();
+    const direction = cursorDirection.lengthSquared() > 0
+        ? cursorDirection.clone().normalize()
+        : new Vector2(1, 0);
+    const progress = slotCount <= 1 ? 1 : slotIndex / (slotCount - 1);
+    const target = toVector2(playerPosition).add(direction.scale(cursorDistance * progress));
+    const toTarget = target.subtract(toVector2(minionPosition));
+    const distance = toTarget.length();
+    if (distance <= STOPPING_DISTANCE || distance === 0) return Vector3.Zero();
+    return toVector3(toTarget.normalize().scale(
+        Math.min(speed * deltaSeconds, distance - STOPPING_DISTANCE),
+    ));
+}
+
 /** Keep large color groups compact by adding columns before extending them farther behind. */
 export function getMinionFormationSlotOffset(
     index: number,

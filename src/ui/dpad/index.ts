@@ -54,6 +54,7 @@ export class Dpad {
         rightContainer.append(
             this.createButton("hold", "Hold", onPressed, { start: 2, end: 3 }, { start: 2, end: 4 }).element,
             this.createButton("whistle", "Whistle", onPressed, 1, 1).element,
+            this.createButton("formation", "Formation", onPressed, 2, 1).element,
             this.createCameraButtonStack(onPressed),
         );
         this.container.append(rightContainer);

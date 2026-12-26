@@ -12,6 +12,7 @@ const KEYBOARD_BINDINGS: readonly KeyboardBinding[] = [
     { action: "left", code: "KeyA" },
     { action: "right", code: "KeyD" },
     { action: "whistle", code: "BracketLeft", key: "[" },
+    { action: "formation", code: "BracketRight", key: "]" },
     { action: "cameraAngle", code: "Digit2", key: "@" },
     { action: "cameraAngle", key: "@" },
     { action: "cameraZoom", code: "Semicolon", key: ":" },

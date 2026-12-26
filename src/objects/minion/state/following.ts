@@ -1,5 +1,10 @@
 import { Minion } from "../minion";
-import { calcEnemyAvoidanceMoveVector, calcMinionFollowMoveVector, calcMinionHoldFormationMoveVector } from "../movement/movement";
+import {
+    calcEnemyAvoidanceMoveVector,
+    calcMinionCursorFormationMoveVector,
+    calcMinionFollowMoveVector,
+    calcMinionHoldFormationMoveVector,
+} from "../movement/movement";
 import type { MinionStateUpdateActions } from "./actions";
 import { PlantState } from "../appearance/plant";
 import { moveFollowingLeavesAside } from "../movement/separation";
@@ -15,14 +20,36 @@ export function updateFollowingState(
     }
 
     const followingMinions = actions.getFollowingMinions();
-    const colorMinions = minion.follower.hasHoldingMinion
+    const colorMinions = minion.follower.hasHoldingMinion || minion.follower.formationActive
         ? followingMinions
             .filter(other => other.minionColor === minion.minionColor)
             .sort((a, b) => a.id - b.id)
         : [];
     const followingColors = [...new Set(followingMinions.map(other => other.minionColor))];
-    const moveVector = minion.follower.hasHoldingMinion
-        ? calcMinionHoldFormationMoveVector(
+    const formationColors = minion.follower.heldMinionColor === null
+        ? Minion.COLOR_ORDER
+        : [
+            ...Minion.COLOR_ORDER.slice(Minion.COLOR_ORDER.indexOf(minion.follower.heldMinionColor)),
+            ...Minion.COLOR_ORDER.slice(0, Minion.COLOR_ORDER.indexOf(minion.follower.heldMinionColor)),
+        ];
+    const orderedFollowingColors = formationColors.filter(color => followingColors.includes(color));
+    const formationSlotIndex = orderedFollowingColors
+        .slice(0, orderedFollowingColors.indexOf(minion.minionColor))
+        .reduce((count, color) => count + followingMinions.filter(other => other.minionColor === color).length, 0)
+        + Number(minion.follower.hasHoldingMinion)
+        + Math.max(0, colorMinions.findIndex(other => other === minion));
+    const moveVector = minion.follower.formationActive
+        ? calcMinionCursorFormationMoveVector(
+            minion.groundingPosition,
+            minion.follower.groundingPosition,
+            minion.follower.cursor.unrotatedPosition,
+            formationSlotIndex,
+            followingMinions.length + Number(minion.follower.hasHoldingMinion),
+            minion.speed,
+            deltaSeconds,
+        )
+        : minion.follower.hasHoldingMinion
+            ? calcMinionHoldFormationMoveVector(
             minion.groundingPosition,
             minion.follower.groundingPosition,
             minion.follower.rotation.z,
@@ -34,7 +61,7 @@ export function updateFollowingState(
             colorMinions.length,
             followingColors,
         )
-        : calcMinionFollowMoveVector(
+            : calcMinionFollowMoveVector(
             minion.groundingPosition,
             minion.follower.groundingPosition,
             minion.speed,
@@ -61,7 +88,7 @@ export function updateFollowingState(
     actions.moveFor(
         combinedMove,
         [...overlappingEnemies, ...leavesInGroup],
-        minion.follower.hasHoldingMinion || leavesInGroup.length > 0,
+        minion.follower.hasHoldingMinion || minion.follower.formationActive || leavesInGroup.length > 0,
     );
     if (leavesInGroup.length > 0) {
         moveFollowingLeavesAside(minion, leavesInGroup, combinedMove);

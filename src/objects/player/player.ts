@@ -29,6 +29,7 @@ export class Player extends Entity {
 
     public readonly cursor: Cursor;
     public readonly whistle: Whistle;
+    public formationActive = false;
 
     private holdingMinion: Minion | null = null;
     private pickedBuriedMinionOnHoldPress = false;

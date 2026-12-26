@@ -118,7 +118,8 @@ export abstract class Minion extends Entity {
      */
     private readonly stateUpdateActions: MinionStateUpdateActions = {
         moveFor: (direction, ignoredEntities, prioritizeMinionMovement) => {
-            const ignored = prioritizeMinionMovement && this.follower?.hasHoldingMinion
+            const ignored = prioritizeMinionMovement
+                && (this.follower?.hasHoldingMinion || this.follower?.formationActive)
                 ? [
                     ...(ignoredEntities ?? []),
                     ...this.game.objects.filter((object): object is Minion =>

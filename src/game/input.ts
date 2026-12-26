@@ -81,6 +81,9 @@ export class GameInput {
                 }
                 this.player.whistle.active = whistleActive;
                 break;
+            case "formation":
+                this.player.formationActive = pressed;
+                break;
             case "rotate":
                 if (pressed) this.game.camera.startRotate(this.player.rotation.z);
                 break;
